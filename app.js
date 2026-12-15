@@ -862,7 +862,70 @@ async function deleteSelectedOrders() {
     button.disabled = false;
   }
 }
+// ================================
+// 慶功宴菜單編輯
+// ================================
 
+let celebrationDraftItems = [];
+
+// 顯示慶功宴菜單
+function renderCelebrationMenuEditor() {
+  const box = $("celebrationMenuEditor");
+  if (!box) return;
+
+  box.innerHTML = celebrationDraftItems.map((item, index) => `
+    <div class="editor-row">
+      <div>
+        <label>餐點名稱</label>
+        <input
+          data-celebration-name="${index}"
+          value="${safe(item.name)}"
+          placeholder="例如：雞腿飯"
+        >
+      </div>
+
+      <div>
+        <label>單價（元）</label>
+        <input
+          data-celebration-price="${index}"
+          type="number"
+          min="1"
+          value="${Number(item.price || 0)}"
+        >
+      </div>
+
+      <button
+        type="button"
+        class="button danger"
+        data-celebration-remove="${index}"
+      >刪除</button>
+    </div>
+  `).join("");
+
+  box.querySelectorAll("[data-celebration-name]").forEach(input => {
+    input.onchange = () => {
+      celebrationDraftItems[Number(input.dataset.celebrationName)].name =
+        input.value.trim();
+    };
+  });
+
+  box.querySelectorAll("[data-celebration-price]").forEach(input => {
+    input.onchange = () => {
+      celebrationDraftItems[Number(input.dataset.celebrationPrice)].price =
+        Math.max(0, Number(input.value || 0));
+    };
+  });
+
+  box.querySelectorAll("[data-celebration-remove]").forEach(button => {
+    button.onclick = () => {
+      celebrationDraftItems.splice(
+        Number(button.dataset.celebrationRemove),
+        1
+      );
+      renderCelebrationMenuEditor();
+    };
+  });
+}
 function renderItemEditor(){
   $("menuEditor").innerHTML = draftItems.map((it, i) => `
     <div class="editor-row">
