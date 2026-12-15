@@ -135,29 +135,48 @@ subscribeCollection("celebrationEvents", data => {
 
 function renderCelebrationEventList() {
   const box = $("celebrationEventList");
+  const select = $("celebrationMenuEvent");
 
-  if (!box) return;
-
-  if (!celebrationEvents.length) {
-    box.innerHTML =
-      '<p class="empty">目前尚無慶功宴場次。</p>';
-    return;
+  // 更新慶功宴場次清單
+  if (box) {
+    if (!celebrationEvents.length) {
+      box.innerHTML =
+        '<p class="empty">目前尚無慶功宴場次。</p>';
+    } else {
+      box.innerHTML = celebrationEvents.map(event => `
+        <div class="menu-item">
+          <div>
+            <div class="menu-name">${safe(event.name)}</div>
+            <div class="menu-price">
+              日期：${safe(event.date || "")}
+              ｜地點：${safe(event.location || "")}
+            </div>
+            <div class="menu-price">
+              狀態：${event.status === "open" ? "開放報名" : "已關閉"}
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
   }
 
-  box.innerHTML = celebrationEvents.map(event => `
-    <div class="menu-item">
-      <div>
-        <div class="menu-name">${safe(event.name)}</div>
-        <div class="menu-price">
-          日期：${safe(event.date || "")}
-          ｜地點：${safe(event.location || "")}
-        </div>
-        <div class="menu-price">
-          狀態：${event.status === "open" ? "開放報名" : "已關閉"}
-        </div>
-      </div>
-    </div>
-  `).join("");
+  // 更新菜單設定的場次選單
+  if (select) {
+    const oldValue = select.value;
+
+    select.innerHTML =
+      '<option value="">請選擇慶功宴</option>' +
+      celebrationEvents.map(event => `
+        <option value="${safe(event.id)}">
+          ${safe(event.date || "")}｜${safe(event.name)}
+        </option>
+      `).join("");
+
+    // 保留原本選擇的場次
+    if (celebrationEvents.some(event => event.id === oldValue)) {
+      select.value = oldValue;
+    }
+  }
 }
 function renderEventOptions() {
   const familySelect = $("familyEvent");
