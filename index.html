@@ -122,7 +122,39 @@
 <div id="celebrationEventList">
   <p class="empty">目前尚無慶功宴場次。</p>
 </div>
+<hr>
 
+<h4>慶功宴菜單設定</h4>
+
+<label for="celebrationMenuEvent">
+  選擇要設定菜單的慶功宴
+</label>
+
+<select id="celebrationMenuEvent">
+  <option value="">請先建立慶功宴</option>
+</select>
+
+<div id="celebrationMenuEditor"></div>
+
+<div class="actions">
+  <button
+    type="button"
+    id="addCelebrationMenuItemButton"
+    class="button secondary"
+  >
+    ＋新增餐點
+  </button>
+
+  <button
+    type="button"
+    id="saveCelebrationMenuButton"
+    class="button primary"
+  >
+    儲存慶功宴菜單
+  </button>
+</div>
+
+<div id="celebrationMenuMessage" class="notice hidden"></div>
 </div>
       <div class="subpanel"><h3>一、建立或編輯加練場次</h3>
         <input id="editingEventId" type="hidden">
