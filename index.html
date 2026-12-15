@@ -60,7 +60,51 @@
     <div class="section-heading"><div><p class="eyebrow">ADMINISTRATION</p><h2>管理者專區</h2></div><span id="adminBadge" class="tag">尚未登入</span></div>
     <p class="helper">使用已授權的 Google 帳號登入。管理權限必須同時設定在本頁設定檔與 Firestore 安全規則中。</p>
     <div id="adminTools" class="hidden">
-      
+     <!-- 慶功宴管理專區 -->
+<div class="subpanel">
+  <h3>慶功宴管理</h3>
+
+  <p class="helper">
+    建立慶功宴場次、設定日期、地點、報名截止時間及菜單。
+  </p>
+
+  <input id="celebrationEventId" type="hidden">
+
+  <div class="form-grid">
+
+    <div>
+      <label for="celebrationName">慶功宴名稱</label>
+      <input
+        id="celebrationName"
+        placeholder="例如：2027 年度成果慶功宴"
+      >
+    </div>
+
+    <div>
+      <label for="celebrationDate">日期</label>
+      <input id="celebrationDate" type="date">
+    </div>
+
+    <div>
+      <label for="celebrationLocation">地點／餐廳</label>
+      <input
+        id="celebrationLocation"
+        placeholder="餐廳名稱或地址"
+      >
+    </div>
+
+    <div>
+      <label for="celebrationDeadline">報名截止時間</label>
+      <input
+        id="celebrationDeadline"
+        type="datetime-local"
+      >
+    </div>
+
+  </div>
+
+  <div id="celebrationAdminMessage" class="notice hidden"></div>
+</div> 
 
       <div class="subpanel"><h3>一、建立或編輯加練場次</h3>
         <input id="editingEventId" type="hidden">
