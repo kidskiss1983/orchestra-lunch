@@ -9,6 +9,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 let currentUser = null, admin = false, events = [], members = [], orders = [], draftItems = [], unsubscribers = [];
 let celebrationEvents = [];
+let selectedCelebrationEventId = "";
 let familyOrderSummaries = [];
 const safe = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const say = (message, type="") => { const el=$("globalMessage"); el.textContent=message; el.className="notice"+(type?" "+type:""); };
@@ -101,6 +102,7 @@ subscribeCollection("celebrationEvents", data => {
   subscribeCollection("lunchMembers", data=>{
     members=data.sort((a,b)=>(a.name||"").localeCompare(b.name||"","zh-Hant"));
     renderMemberOptions();
+    renderCelebrationMemberOptions();
     renderMembersTable();
   });
 
@@ -182,6 +184,14 @@ function renderCelebrationEventList() {
               </div>
               <div class="menu-price">
                 報名截止：${safe(deadlineText)}
+              
+                <button
+  type="button"
+  class="button primary"
+  data-select-celebration="${safe(event.id)}"
+>
+  我要報名
+</button>
               </div>
             </div>
           </div>
@@ -348,6 +358,35 @@ $("celebrationEventId").value = event.id;
     if (celebrationEvents.some(event => event.id === oldValue)) {
       select.value = oldValue;
     }
+    // 家長選擇慶功宴場次
+  if (publicBox) {
+    publicBox.querySelectorAll("[data-select-celebration]").forEach(button => {
+      button.onclick = () => {
+        const eventId = button.dataset.selectCelebration;
+
+        const event = celebrationEvents.find(
+          item => item.id === eventId
+        );
+
+        if (!event || !isOpen(event)) {
+          alert("此慶功宴目前已停止報名。");
+          return;
+        }
+
+        selectedCelebrationEventId = eventId;
+
+        // 記錄目前選擇的場次
+        publicBox.querySelectorAll("[data-select-celebration]").forEach(item => {
+          item.textContent =
+            item.dataset.selectCelebration === eventId
+              ? "已選擇此場次"
+              : "我要報名";
+        });
+
+        // 顯示目前選擇的場次
+      renderCelebrationOrderMenu();
+      };
+    });
   }
 }
 function renderEventOptions() {
@@ -459,6 +498,60 @@ function renderMemberOptions() {
   }
 
   renderFamilyForm();
+}
+
+function renderCelebrationMemberOptions() {
+  const memberSelect = $("celebrationMemberSelect");
+  const parentSelect = $("celebrationParentMemberSelect");
+
+  const sortedMembers = [...activeMembers()].sort((a, b) => {
+    const teacherA =
+      a.role === "teacher" ||
+      String(a.name || "").includes("老師");
+
+    const teacherB =
+      b.role === "teacher" ||
+      String(b.name || "").includes("老師");
+
+    if (teacherA !== teacherB) {
+      return teacherA ? 1 : -1;
+    }
+
+    const orderA = Number(a.sortOrder ?? 999999);
+    const orderB = Number(b.sortOrder ?? 999999);
+
+    if (orderA !== orderB) {
+      return orderA - orderB;
+    }
+
+    return (a.name || "").localeCompare(
+      b.name || "",
+      "zh-Hant-TW-u-co-stroke"
+    );
+  });
+
+  const options = sortedMembers.map(member =>
+    `<option value="${safe(member.id)}">${safe(member.name)}</option>`
+  ).join("");
+
+  if (memberSelect) {
+    memberSelect.innerHTML =
+      '<option value="">請選擇學生或老師</option>' +
+      options;
+  }
+
+  if (parentSelect) {
+    const students = sortedMembers.filter(member =>
+      member.role !== "teacher" &&
+      !String(member.name || "").includes("老師")
+    );
+
+    parentSelect.innerHTML =
+      '<option value="">請選擇關聯學生</option>' +
+      students.map(member =>
+        `<option value="${safe(member.id)}">${safe(member.name)}</option>`
+      ).join("");
+  }
 }
 
 function ownOrder(eventId, memberId) {
@@ -1125,6 +1218,81 @@ function renderCelebrationMenuEditor() {
     }
   );
 }
+  
+// ================================
+// 慶功宴：顯示家長與學生共用菜單
+// ================================
+
+function renderCelebrationOrderMenu() {
+  const event = celebrationEvents.find(
+    item => item.id === selectedCelebrationEventId
+  );
+
+  const memberBox = $("celebrationMemberMenu");
+  const parentBox = $("celebrationParentMenu");
+
+  if (!event) {
+    if (memberBox) {
+      memberBox.innerHTML =
+        '<p class="empty">請先選擇慶功宴。</p>';
+    }
+
+    if (parentBox) {
+      parentBox.innerHTML =
+        '<p class="empty">請先選擇慶功宴。</p>';
+    }
+
+    return;
+  }
+
+  const items = event.items || [];
+
+  if (!items.length) {
+    if (memberBox) {
+      memberBox.innerHTML =
+        '<p class="empty">此場次尚未設定菜單。</p>';
+    }
+
+    if (parentBox) {
+      parentBox.innerHTML =
+        '<p class="empty">此場次尚未設定菜單。</p>';
+    }
+
+    return;
+  }
+
+  const menuHTML = (prefix) => items.map(item => `
+    <div class="editor-row">
+      <div>
+        <strong>${safe(item.name)}</strong>
+        <div class="menu-price">
+          ${Number(item.price)} 元／${safe(item.unit || "份")}
+        </div>
+      </div>
+
+      <div>
+        <label>數量</label>
+        <input
+          type="number"
+          min="0"
+          value="0"
+          data-${prefix}-meal="${safe(item.id)}"
+        >
+      </div>
+    </div>
+  `).join("");
+
+  if (memberBox) {
+    memberBox.innerHTML =
+      '<h4>學生／老師餐點</h4>' + menuHTML("member");
+  }
+
+  if (parentBox) {
+    parentBox.innerHTML =
+      '<h4>家長餐點</h4>' + menuHTML("parent");
+  }
+}
+
 // ================================
 // 慶功宴：選擇場次
 // ================================
