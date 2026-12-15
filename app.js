@@ -133,6 +133,10 @@ subscribeCollection("celebrationEvents", data => {
 // 顯示慶功宴場次清單
 // ================================
 
+// ================================
+// 顯示慶功宴場次清單
+// ================================
+
 function renderCelebrationEventList() {
   const box = $("celebrationEventList");
   const select = $("celebrationMenuEvent");
@@ -155,9 +159,63 @@ function renderCelebrationEventList() {
               狀態：${event.status === "open" ? "開放報名" : "已關閉"}
             </div>
           </div>
+
+          <div>
+            ${
+              event.status === "open"
+                ? `<button
+                    type="button"
+                    class="button secondary"
+                    data-edit-celebration="${safe(event.id)}"
+                  >修改場次</button>`
+                : '<span class="small-muted">已關閉，不可修改</span>'
+            }
+          </div>
         </div>
       `).join("");
     }
+
+    // 修改場次按鈕
+    box.querySelectorAll("[data-edit-celebration]").forEach(button => {
+      button.onclick = () => {
+        const event = celebrationEvents.find(
+          item => item.id === button.dataset.editCelebration
+        );
+
+        if (!event || event.status !== "open") return;
+
+        $("celebrationEventId").value = event.id;
+        $("celebrationName").value = event.name || "";
+        $("celebrationDate").value = event.date || "";
+        $("celebrationLocation").value = event.location || "";
+
+        // Firestore Timestamp 轉換為 datetime-local 格式
+        const deadlineDate = event.deadline?.toDate
+          ? event.deadline.toDate()
+          : event.deadline
+            ? new Date(event.deadline)
+            : null;
+
+        if (deadlineDate && !isNaN(deadlineDate.getTime())) {
+          const local = new Date(
+            deadlineDate.getTime() -
+            deadlineDate.getTimezoneOffset() * 60000
+          );
+
+          $("celebrationDeadline").value =
+            local.toISOString().slice(0, 16);
+        }
+
+        $("saveCelebrationEventButton").textContent = "儲存場次修改";
+
+        $("celebrationAdminMessage").textContent =
+          "目前正在修改慶功宴場次。";
+
+        $("celebrationAdminMessage").classList.remove("hidden");
+
+        $("celebrationName").focus();
+      };
+    });
   }
 
   // 更新菜單設定的場次選單
@@ -172,7 +230,6 @@ function renderCelebrationEventList() {
         </option>
       `).join("");
 
-    // 保留原本選擇的場次
     if (celebrationEvents.some(event => event.id === oldValue)) {
       select.value = oldValue;
     }
