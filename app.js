@@ -161,15 +161,23 @@ function renderCelebrationEventList() {
           </div>
 
           <div>
-            ${
-              event.status === "open"
-                ? `<button
-                    type="button"
-                    class="button secondary"
-                    data-edit-celebration="${safe(event.id)}"
-                  >修改場次</button>`
-                : '<span class="small-muted">已關閉，不可修改</span>'
-            }
+           <div class="actions">
+  ${
+    event.status === "open"
+      ? `<button
+          type="button"
+          class="button secondary"
+          data-edit-celebration="${safe(event.id)}"
+        >修改場次</button>`
+      : '<span class="small-muted">已關閉</span>'
+  }
+
+  <button
+    type="button"
+    class="button danger"
+    data-delete-celebration="${safe(event.id)}"
+  >刪除場次</button>
+</div>
           </div>
         </div>
       `).join("");
@@ -214,6 +222,78 @@ $("celebrationEventId").value = event.id;
         $("celebrationAdminMessage").classList.remove("hidden");
 
         $("celebrationName").focus();
+      };
+    });
+        // 刪除慶功宴場次
+    box.querySelectorAll("[data-delete-celebration]").forEach(button => {
+      button.onclick = async () => {
+
+        if (!admin) {
+          alert("只有管理者可以刪除場次。");
+          return;
+        }
+
+        const eventId = button.dataset.deleteCelebration;
+
+        const event = celebrationEvents.find(
+          item => item.id === eventId
+        );
+
+        if (!event) {
+          alert("找不到這個慶功宴場次。");
+          return;
+        }
+
+        const confirmed = confirm(
+          `確定要刪除「${event.name}」嗎？\n\n` +
+          "此操作會一併刪除該場次的報名資料。\n" +
+          "刪除後無法復原！"
+        );
+
+        if (!confirmed) return;
+
+        button.disabled = true;
+
+        try {
+
+          // 查詢該場次的報名資料
+          const registrationQuery = query(
+            collection(db, "celebrationRegistrations"),
+            where("eventId", "==", eventId)
+          );
+
+          const registrationSnapshot =
+            await getDocs(registrationQuery);
+
+          // 刪除該場次所有報名資料
+          for (const registration of registrationSnapshot.docs) {
+            await deleteDoc(registration.ref);
+          }
+
+          // 刪除慶功宴場次
+          await deleteDoc(
+            doc(db, "celebrationEvents", eventId)
+          );
+
+          // 如果目前正在修改這個場次，清除表單
+          if ($("celebrationEventId").value === eventId) {
+            $("celebrationEventId").value = "";
+            $("celebrationName").value = "";
+            $("celebrationDate").value = "";
+            $("celebrationLocation").value = "";
+            $("celebrationDeadline").value = "";
+
+            $("saveCelebrationEventButton").textContent =
+              "建立慶功宴";
+          }
+
+          alert("慶功宴場次及相關報名資料已刪除！");
+
+        } catch (error) {
+          console.error("刪除慶功宴失敗：", error);
+          alert("刪除失敗：" + error.message);
+          button.disabled = false;
+        }
       };
     });
   }
