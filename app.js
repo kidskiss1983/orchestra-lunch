@@ -386,8 +386,9 @@ $("celebrationEventId").value = event.id;
 
         // 顯示目前選擇的場次
       renderCelebrationOrderMenu();
-      };
+     };
     });
+  }
   }
 }
 function renderEventOptions() {
