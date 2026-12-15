@@ -205,7 +205,7 @@ function renderCelebrationEventList() {
           $("celebrationDeadline").value =
             local.toISOString().slice(0, 16);
         }
-
+$("celebrationEventId").value = event.id;
         $("saveCelebrationEventButton").textContent = "儲存場次修改";
 
         $("celebrationAdminMessage").textContent =
@@ -1621,10 +1621,11 @@ alert("你的 Google UID：\n" + result.user.uid);
 // 慶功宴：建立場次
 // ================================
 
+
 $("saveCelebrationEventButton").addEventListener("click", async () => {
 
   if (!admin) {
-    alert("只有管理者可以建立慶功宴。");
+    alert("只有管理者可以建立或修改慶功宴。");
     return;
   }
 
@@ -1632,6 +1633,9 @@ $("saveCelebrationEventButton").addEventListener("click", async () => {
   const date = $("celebrationDate").value;
   const location = $("celebrationLocation").value.trim();
   const deadline = $("celebrationDeadline").value;
+
+  // 取得目前是否正在修改場次
+  const editingId = $("celebrationEventId").value.trim();
 
   if (!name || !date || !location || !deadline) {
     alert("請完整填寫慶功宴名稱、日期、地點及報名截止時間。");
@@ -1644,35 +1648,56 @@ $("saveCelebrationEventButton").addEventListener("click", async () => {
   }
 
   try {
-    const id = crypto.randomUUID();
 
-    await setDoc(doc(db, "celebrationEvents", id), {
-      name,
-      date,
-      location,
-      deadline: new Date(deadline),
-      status: "open",
-      items: [],
-      createdBy: currentUser.uid,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp()
-    });
+    if (editingId) {
 
-    $("celebrationEventId").value = id;
+      // 修改原有場次，不建立新資料
+      await updateDoc(doc(db, "celebrationEvents", editingId), {
+        name,
+        date,
+        location,
+        deadline: new Date(deadline),
+        updatedAt: serverTimestamp()
+      });
+
+      alert("慶功宴場次修改成功！");
+
+    } else {
+
+      // 新增場次才產生新的 ID
+      const id = crypto.randomUUID();
+
+      await setDoc(doc(db, "celebrationEvents", id), {
+        name,
+        date,
+        location,
+        deadline: new Date(deadline),
+        status: "open",
+        items: [],
+        createdBy: currentUser.uid,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+
+      alert("慶功宴建立成功！");
+    }
+
+    // 清除修改狀態
+    $("celebrationEventId").value = "";
+    $("saveCelebrationEventButton").textContent = "建立慶功宴";
 
     $("celebrationAdminMessage").textContent =
-      "慶功宴場次建立成功！";
+      "場次資料已成功儲存！";
 
     $("celebrationAdminMessage").classList.remove("hidden");
 
-    alert("慶功宴建立成功！");
-
   } catch (e) {
-    console.error("建立慶功宴失敗：", e);
-    alert("建立失敗：" + e.message);
+    console.error("儲存慶功宴場次失敗：", e);
+    alert("儲存失敗：" + e.message);
   }
 
 });
+
 $("deleteSelectedOrdersButton").addEventListener(
   "click",
   deleteSelectedOrders
