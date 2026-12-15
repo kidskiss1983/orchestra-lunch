@@ -926,6 +926,50 @@ function renderCelebrationMenuEditor() {
     };
   });
 }
+// ================================
+// 慶功宴：選擇場次
+// ================================
+
+$("celebrationMenuEvent").addEventListener("change", () => {
+  const eventId = $("celebrationMenuEvent").value;
+
+  const event = celebrationEvents.find(
+    item => item.id === eventId
+  );
+
+  celebrationDraftItems = event
+    ? (event.items || []).map(item => ({ ...item }))
+    : [];
+
+  renderCelebrationMenuEditor();
+
+  $("celebrationMenuMessage").classList.add("hidden");
+});
+
+
+// ================================
+// 慶功宴：新增餐點
+// ================================
+
+$("addCelebrationMenuItemButton").addEventListener("click", () => {
+  if (!admin) {
+    alert("只有管理者可以設定菜單。");
+    return;
+  }
+
+  if (!$("celebrationMenuEvent").value) {
+    alert("請先選擇慶功宴場次。");
+    return;
+  }
+
+  celebrationDraftItems.push({
+    id: crypto.randomUUID(),
+    name: "",
+    price: 0
+  });
+
+  renderCelebrationMenuEditor();
+});
 function renderItemEditor(){
   $("menuEditor").innerHTML = draftItems.map((it, i) => `
     <div class="editor-row">
