@@ -8,6 +8,7 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 let currentUser = null, admin = false, events = [], members = [], orders = [], draftItems = [], unsubscribers = [];
+let celebrationEvents = [];
 let familyOrderSummaries = [];
 const safe = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const say = (message, type="") => { const el=$("globalMessage"); el.textContent=message; el.className="notice"+(type?" "+type:""); };
@@ -89,7 +90,14 @@ function startListeners(){
     renderSummary();
     renderFamilyOrderOverview();
   });
+// 監聽慶功宴場次
+subscribeCollection("celebrationEvents", data => {
+  celebrationEvents = data.sort((a, b) =>
+    (a.date || "").localeCompare(b.date || "")
+  );
 
+  renderCelebrationEventList();
+});
   subscribeCollection("lunchMembers", data=>{
     members=data.sort((a,b)=>(a.name||"").localeCompare(b.name||"","zh-Hant"));
     renderMemberOptions();
@@ -121,7 +129,36 @@ function startListeners(){
     });
   }
 }
+// ================================
+// 顯示慶功宴場次清單
+// ================================
 
+function renderCelebrationEventList() {
+  const box = $("celebrationEventList");
+
+  if (!box) return;
+
+  if (!celebrationEvents.length) {
+    box.innerHTML =
+      '<p class="empty">目前尚無慶功宴場次。</p>';
+    return;
+  }
+
+  box.innerHTML = celebrationEvents.map(event => `
+    <div class="menu-item">
+      <div>
+        <div class="menu-name">${safe(event.name)}</div>
+        <div class="menu-price">
+          日期：${safe(event.date || "")}
+          ｜地點：${safe(event.location || "")}
+        </div>
+        <div class="menu-price">
+          狀態：${event.status === "open" ? "開放報名" : "已關閉"}
+        </div>
+      </div>
+    </div>
+  `).join("");
+}
 function renderEventOptions() {
   const familySelect = $("familyEvent");
   const adminSelect = $("adminEvent");
