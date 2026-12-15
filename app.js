@@ -10,6 +10,7 @@ const db = getFirestore(app);
 let currentUser = null, admin = false, events = [], members = [], orders = [], draftItems = [], unsubscribers = [];
 let celebrationEvents = [];
 let selectedCelebrationEventId = "";
+let celebrationRegistrations = [];
 let familyOrderSummaries = [];
 const safe = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const say = (message, type="") => { const el=$("globalMessage"); el.textContent=message; el.className="notice"+(type?" "+type:""); };
