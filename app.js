@@ -256,21 +256,7 @@ $("celebrationEventId").value = event.id;
 
         try {
 
-          // 查詢該場次的報名資料
-          const registrationQuery = query(
-            collection(db, "celebrationRegistrations"),
-            where("eventId", "==", eventId)
-          );
-
-          const registrationSnapshot =
-            await getDocs(registrationQuery);
-
-          // 刪除該場次所有報名資料
-          for (const registration of registrationSnapshot.docs) {
-            await deleteDoc(registration.ref);
-          }
-
-          // 刪除慶功宴場次
+        // 刪除慶功宴場次
           await deleteDoc(
             doc(db, "celebrationEvents", eventId)
           );
