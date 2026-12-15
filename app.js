@@ -133,13 +133,62 @@ subscribeCollection("celebrationEvents", data => {
 // 顯示慶功宴場次清單
 // ================================
 
-// ================================
-// 顯示慶功宴場次清單
-// ================================
-
 function renderCelebrationEventList() {
   const box = $("celebrationEventList");
   const select = $("celebrationMenuEvent");
+    // 家長端：顯示開放報名的慶功宴
+  const publicBox = $("celebrationOpenEvents");
+
+  if (publicBox) {
+    const now = new Date();
+
+    const openEvents = celebrationEvents.filter(event => {
+      if (event.status !== "open") return false;
+
+      const deadline = event.deadline?.toDate
+        ? event.deadline.toDate()
+        : event.deadline
+          ? new Date(event.deadline)
+          : null;
+
+      return !deadline || isNaN(deadline.getTime()) || deadline > now;
+    });
+
+    if (!openEvents.length) {
+      publicBox.innerHTML =
+        '<p class="empty">目前沒有開放報名的慶功宴。</p>';
+    } else {
+      publicBox.innerHTML = openEvents.map(event => {
+        const deadline = event.deadline?.toDate
+          ? event.deadline.toDate()
+          : event.deadline
+            ? new Date(event.deadline)
+            : null;
+
+        const deadlineText =
+          deadline && !isNaN(deadline.getTime())
+            ? deadline.toLocaleString("zh-TW")
+            : "未設定";
+
+        return `
+          <div class="menu-item">
+            <div>
+              <div class="menu-name">${safe(event.name)}</div>
+              <div class="menu-price">
+                日期：${safe(event.date || "")}
+              </div>
+              <div class="menu-price">
+                地點：${safe(event.location || "尚未設定")}
+              </div>
+              <div class="menu-price">
+                報名截止：${safe(deadlineText)}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+  }
 
   // 更新慶功宴場次清單
   if (box) {
@@ -273,7 +322,7 @@ $("celebrationEventId").value = event.id;
               "建立慶功宴";
           }
 
-          alert("慶功宴場次及相關報名資料已刪除！");
+          alert("慶功宴場次已刪除！");
 
         } catch (error) {
           console.error("刪除慶功宴失敗：", error);
