@@ -1283,6 +1283,62 @@ alert("你的 Google UID：\n" + result.user.uid);
     switchView(id);
   });
 });
+// ================================
+// 慶功宴：建立場次
+// ================================
+
+$("saveCelebrationEventButton").addEventListener("click", async () => {
+
+  if (!admin) {
+    alert("只有管理者可以建立慶功宴。");
+    return;
+  }
+
+  const name = $("celebrationName").value.trim();
+  const date = $("celebrationDate").value;
+  const location = $("celebrationLocation").value.trim();
+  const deadline = $("celebrationDeadline").value;
+
+  if (!name || !date || !location || !deadline) {
+    alert("請完整填寫慶功宴名稱、日期、地點及報名截止時間。");
+    return;
+  }
+
+  if (new Date(deadline) <= new Date()) {
+    alert("報名截止時間必須晚於現在。");
+    return;
+  }
+
+  try {
+    const id = crypto.randomUUID();
+
+    await setDoc(doc(db, "celebrationEvents", id), {
+      name,
+      date,
+      location,
+      deadline: new Date(deadline),
+      status: "open",
+      items: [],
+      createdBy: currentUser.uid,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
+
+    $("celebrationEventId").value = id;
+
+    $("celebrationAdminMessage").textContent =
+      "慶功宴場次建立成功！";
+
+    $("celebrationAdminMessage").classList.remove("hidden");
+
+    alert("慶功宴建立成功！");
+
+  } catch (e) {
+    console.error("建立慶功宴失敗：", e);
+    alert("建立失敗：" + e.message);
+  }
+
+});
 $("deleteSelectedOrdersButton").addEventListener(
   "click",
   deleteSelectedOrders
