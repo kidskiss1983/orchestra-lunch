@@ -926,173 +926,95 @@ async function deleteSelectedOrders() {
 let celebrationDraftItems = [];
 
 // 顯示慶功宴菜單
+// ================================
+// 慶功宴菜單編輯
+// ================================
+
+let celebrationDraftItems = [];
+
 function renderCelebrationMenuEditor() {
-  const box = $("celebrationMenuEditor");
-  if (!box) return;
+  $("celebrationMenuEditor").innerHTML =
+    celebrationDraftItems.map((it, i) => `
+      <div class="editor-row">
+        <div>
+          <label>餐點名稱</label>
+          <input
+            data-celebration-name="${i}"
+            value="${safe(it.name)}"
+            placeholder="例如：雞腿飯、水餃"
+          >
+        </div>
 
-  box.innerHTML = celebrationDraftItems.map((item, index) => `
-    <div class="editor-row">
-      <div>
-        <label>餐點名稱</label>
-        <input
-          data-celebration-name="${index}"
-          value="${safe(item.name)}"
-          placeholder="例如：雞腿飯"
-        >
+        <div>
+          <label>計價方式</label>
+          <select data-celebration-unit="${i}">
+            <option value="份"
+              ${(it.unit || "份") === "份" ? "selected" : ""}>
+              按份計價
+            </option>
+            <option value="顆"
+              ${it.unit === "顆" ? "selected" : ""}>
+              按顆計價
+            </option>
+          </select>
+        </div>
+
+        <div>
+          <label>單價（元）</label>
+          <input
+            data-celebration-price="${i}"
+            type="number"
+            min="0"
+            value="${Number(it.price || 0)}"
+          >
+        </div>
+
+        <button
+          type="button"
+          class="button danger"
+          data-celebration-remove="${i}"
+        >刪除</button>
       </div>
+    `).join("");
 
-      <div>
-        <label>單價（元）</label>
-        <input
-          data-celebration-price="${index}"
-          type="number"
-          min="1"
-          value="${Number(item.price || 0)}"
-        >
-      </div>
+  // 餐點名稱
+  document.querySelectorAll("[data-celebration-name]").forEach(el =>
+    el.onchange = () => {
+      celebrationDraftItems[
+        Number(el.dataset.celebrationName)
+      ].name = el.value.trim();
+    }
+  );
 
-      <button
-        type="button"
-        class="button danger"
-        data-celebration-remove="${index}"
-      >刪除</button>
-    </div>
-  `).join("");
+  // 計價方式
+  document.querySelectorAll("[data-celebration-unit]").forEach(el =>
+    el.onchange = () => {
+      celebrationDraftItems[
+        Number(el.dataset.celebrationUnit)
+      ].unit = el.value;
+    }
+  );
 
-  box.querySelectorAll("[data-celebration-name]").forEach(input => {
-    input.onchange = () => {
-      celebrationDraftItems[Number(input.dataset.celebrationName)].name =
-        input.value.trim();
-    };
-  });
+  // 單價
+  document.querySelectorAll("[data-celebration-price]").forEach(el =>
+    el.onchange = () => {
+      celebrationDraftItems[
+        Number(el.dataset.celebrationPrice)
+      ].price = Math.max(0, Number(el.value || 0));
+    }
+  );
 
-  box.querySelectorAll("[data-celebration-price]").forEach(input => {
-    input.onchange = () => {
-      celebrationDraftItems[Number(input.dataset.celebrationPrice)].price =
-        Math.max(0, Number(input.value || 0));
-    };
-  });
-
-  box.querySelectorAll("[data-celebration-remove]").forEach(button => {
-    button.onclick = () => {
+  // 刪除餐點
+  document.querySelectorAll("[data-celebration-remove]").forEach(el =>
+    el.onclick = () => {
       celebrationDraftItems.splice(
-        Number(button.dataset.celebrationRemove),
+        Number(el.dataset.celebrationRemove),
         1
       );
       renderCelebrationMenuEditor();
-    };
-  });
+    }
+  );
 }
-// ================================
-// 慶功宴：選擇場次
-// ================================
-
-$("celebrationMenuEvent").addEventListener("change", () => {
-  const eventId = $("celebrationMenuEvent").value;
-
-  const event = celebrationEvents.find(
-    item => item.id === eventId
-  );
-
-  celebrationDraftItems = event
-    ? (event.items || []).map(item => ({ ...item }))
-    : [];
-
-  renderCelebrationMenuEditor();
-
-  $("celebrationMenuMessage").classList.add("hidden");
-});
-
-
-// ================================
-// 慶功宴：新增餐點
-// ================================
-
-$("addCelebrationMenuItemButton").addEventListener("click", () => {
-  if (!admin) {
-    alert("只有管理者可以設定菜單。");
-    return;
-  }
-
-  if (!$("celebrationMenuEvent").value) {
-    alert("請先選擇慶功宴場次。");
-    return;
-  }
-
-  celebrationDraftItems.push({
-    id: crypto.randomUUID(),
-    name: "",
-    price: 0
-  });
-
-  renderCelebrationMenuEditor();
-});
-// ================================
-// 慶功宴：儲存菜單
-// ================================
-
-$("saveCelebrationMenuButton").addEventListener("click", async () => {
-
-  if (!admin) {
-    alert("只有管理者可以儲存菜單。");
-    return;
-  }
-
-  const eventId = $("celebrationMenuEvent").value;
-
-  if (!eventId) {
-    alert("請先選擇慶功宴場次。");
-    return;
-  }
-
-  // 取得最新輸入內容
-  document.querySelectorAll("[data-celebration-name]").forEach(input => {
-    celebrationDraftItems[
-      Number(input.dataset.celebrationName)
-    ].name = input.value.trim();
-  });
-
-  document.querySelectorAll("[data-celebration-price]").forEach(input => {
-    celebrationDraftItems[
-      Number(input.dataset.celebrationPrice)
-    ].price = Number(input.value || 0);
-  });
-
-  if (!celebrationDraftItems.length) {
-    alert("請至少新增一項餐點。");
-    return;
-  }
-
-  const invalid = celebrationDraftItems.some(item =>
-    !item.name ||
-    !Number.isFinite(item.price) ||
-    item.price <= 0
-  );
-
-  if (invalid) {
-    alert("請確認每項餐點都有名稱，且價格必須大於 0。");
-    return;
-  }
-
-  try {
-    await updateDoc(doc(db, "celebrationEvents", eventId), {
-      items: celebrationDraftItems,
-      updatedAt: serverTimestamp()
-    });
-
-    $("celebrationMenuMessage").textContent =
-      "慶功宴菜單儲存成功！";
-
-    $("celebrationMenuMessage").classList.remove("hidden");
-
-    alert("慶功宴菜單儲存成功！");
-
-  } catch (error) {
-    console.error("儲存慶功宴菜單失敗：", error);
-    alert("儲存失敗：" + error.message);
-  }
-
-});
 function renderItemEditor(){
   $("menuEditor").innerHTML = draftItems.map((it, i) => `
     <div class="editor-row">
