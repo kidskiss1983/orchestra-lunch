@@ -970,6 +970,72 @@ $("addCelebrationMenuItemButton").addEventListener("click", () => {
 
   renderCelebrationMenuEditor();
 });
+// ================================
+// 慶功宴：儲存菜單
+// ================================
+
+$("saveCelebrationMenuButton").addEventListener("click", async () => {
+
+  if (!admin) {
+    alert("只有管理者可以儲存菜單。");
+    return;
+  }
+
+  const eventId = $("celebrationMenuEvent").value;
+
+  if (!eventId) {
+    alert("請先選擇慶功宴場次。");
+    return;
+  }
+
+  // 取得最新輸入內容
+  document.querySelectorAll("[data-celebration-name]").forEach(input => {
+    celebrationDraftItems[
+      Number(input.dataset.celebrationName)
+    ].name = input.value.trim();
+  });
+
+  document.querySelectorAll("[data-celebration-price]").forEach(input => {
+    celebrationDraftItems[
+      Number(input.dataset.celebrationPrice)
+    ].price = Number(input.value || 0);
+  });
+
+  if (!celebrationDraftItems.length) {
+    alert("請至少新增一項餐點。");
+    return;
+  }
+
+  const invalid = celebrationDraftItems.some(item =>
+    !item.name ||
+    !Number.isFinite(item.price) ||
+    item.price <= 0
+  );
+
+  if (invalid) {
+    alert("請確認每項餐點都有名稱，且價格必須大於 0。");
+    return;
+  }
+
+  try {
+    await updateDoc(doc(db, "celebrationEvents", eventId), {
+      items: celebrationDraftItems,
+      updatedAt: serverTimestamp()
+    });
+
+    $("celebrationMenuMessage").textContent =
+      "慶功宴菜單儲存成功！";
+
+    $("celebrationMenuMessage").classList.remove("hidden");
+
+    alert("慶功宴菜單儲存成功！");
+
+  } catch (error) {
+    console.error("儲存慶功宴菜單失敗：", error);
+    alert("儲存失敗：" + error.message);
+  }
+
+});
 function renderItemEditor(){
   $("menuEditor").innerHTML = draftItems.map((it, i) => `
     <div class="editor-row">
