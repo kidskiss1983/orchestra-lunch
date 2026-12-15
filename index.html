@@ -50,9 +50,82 @@
     在這裡登記學生、老師及家長的出席人數與餐點。
   </p>
 
-  <div id="celebrationContent">
-    <p class="empty">慶功宴功能準備中。</p>
+  
+<div id="celebrationContent">
+
+  <!-- 慶功宴場次資訊 -->
+  <div class="panel">
+    <h3>目前開放的慶功宴</h3>
+    <div id="celebrationOpenEvents">
+      <p class="empty">目前沒有開放報名的慶功宴。</p>
+    </div>
   </div>
+
+  <!-- 學生及老師報名 -->
+  <div class="panel">
+    <h3>學生／老師報名</h3>
+
+    <label for="celebrationMemberSelect">選擇學生或老師</label>
+    <select id="celebrationMemberSelect">
+      <option value="">請選擇</option>
+    </select>
+
+    <div id="celebrationMemberMenu">
+      <p class="empty">請先選擇慶功宴及學生或老師。</p>
+    </div>
+
+    <button
+      type="button"
+      class="button primary"
+      id="submitCelebrationMemberButton"
+    >
+      送出學生／老師報名
+    </button>
+
+    <div id="celebrationMemberMessage" class="notice hidden"></div>
+  </div>
+
+  <!-- 家長報名 -->
+  <div class="panel">
+    <h3>家長報名</h3>
+
+    <label for="celebrationParentMemberSelect">選擇關聯學生</label>
+    <select id="celebrationParentMemberSelect">
+      <option value="">請選擇學生</option>
+    </select>
+
+    <label for="celebrationParentName">家長姓名</label>
+    <input
+      type="text"
+      id="celebrationParentName"
+      placeholder="請輸入家長姓名"
+    >
+
+    <label for="celebrationParentCount">家長出席人數</label>
+    <input
+      type="number"
+      id="celebrationParentCount"
+      min="1"
+      value="1"
+    >
+
+    <div id="celebrationParentMenu">
+      <p class="empty">請先選擇慶功宴。</p>
+    </div>
+
+    <button
+      type="button"
+      class="button primary"
+      id="submitCelebrationParentButton"
+    >
+      送出家長報名
+    </button>
+
+    <div id="celebrationParentMessage" class="notice hidden"></div>
+  </div>
+
+</div>
+
 
 </section>
   <section id="adminView" class="view hidden">
