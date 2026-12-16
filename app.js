@@ -1810,7 +1810,7 @@ function renderItemEditor(){
       </div>
 <div>
   <label>餐點分類</label>
-  <select data-item-category="${i}">
+  <select data-celebration-category="${i}">
     <option value="定食" ${(it.category || "單品") === "定食" ? "selected" : ""}>定食</option>
     <option value="丼" ${it.category === "丼" ? "selected" : ""}>丼</option>
     <option value="烏龍麵" ${it.category === "烏龍麵" ? "selected" : ""}>烏龍麵</option>
