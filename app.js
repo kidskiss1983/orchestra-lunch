@@ -391,6 +391,30 @@ $("celebrationEventId").value = event.id;
       select.value = oldValue;
     }
   }
+  // 更新複製分類的來源場次選單
+  const copySelect = $("celebrationCopyCategoryEvent");
+
+  if (copySelect) {
+    const currentEventId = $("celebrationMenuEvent").value;
+    const oldCopyValue = copySelect.value;
+
+    const sourceEvents = celebrationEvents.filter(
+      event => event.id !== currentEventId
+    );
+
+    copySelect.innerHTML =
+      '<option value="">請選擇來源場次</option>' +
+      sourceEvents.map(event => `
+        <option value="${safe(event.id)}">
+          ${safe(event.date || "")}｜${safe(event.name)}
+        </option>
+      `).join("");
+
+    if (sourceEvents.some(event => event.id === oldCopyValue)) {
+      copySelect.value = oldCopyValue;
+    }
+  }
+
 }
 
 function renderCelebrationReportEventOptions() {
@@ -1860,6 +1884,81 @@ function renderCelebrationCategoryList(event) {
 }
 
 
+// 複製其他慶功宴場次的分類
+$("copyCelebrationCategoryButton").addEventListener("click", async () => {
+  if (!admin) {
+    alert("只有管理者可以複製分類。");
+    return;
+  }
+
+  const targetEventId = $("celebrationMenuEvent").value;
+  const sourceEventId = $("celebrationCopyCategoryEvent").value;
+
+  if (!targetEventId) {
+    alert("請先選擇目前要設定的慶功宴場次。");
+    return;
+  }
+
+  if (!sourceEventId) {
+    alert("請先選擇分類來源場次。");
+    return;
+  }
+
+  if (targetEventId === sourceEventId) {
+    alert("不能複製目前場次自己的分類。");
+    return;
+  }
+
+  const targetEvent = celebrationEvents.find(
+    event => event.id === targetEventId
+  );
+
+  const sourceEvent = celebrationEvents.find(
+    event => event.id === sourceEventId
+  );
+
+  if (!targetEvent || !sourceEvent) {
+    alert("找不到來源或目標慶功宴場次。");
+    return;
+  }
+
+  const sourceCategories = Array.isArray(sourceEvent.categories)
+    ? sourceEvent.categories
+    : [...new Set(
+        (sourceEvent.items || []).map(item => item.category || "單品")
+      )];
+
+  if (!sourceCategories.length) {
+    alert("來源場次目前沒有分類可以複製。");
+    return;
+  }
+
+  if (!confirm(
+    `確定要將「${sourceEvent.name}」的分類複製到「${targetEvent.name}」嗎？\n\n目前場次原有分類將被取代，但不會複製餐點或訂單。`
+  )) {
+    return;
+  }
+
+  try {
+    await updateDoc(doc(db, "celebrationEvents", targetEventId), {
+      categories: sourceCategories,
+      updatedAt: serverTimestamp()
+    });
+
+    targetEvent.categories = [...sourceCategories];
+
+    renderCelebrationCategorySelect(targetEvent);
+    renderCelebrationCategoryList(targetEvent);
+    renderCelebrationMenuEditor();
+    renderCelebrationOrderMenu();
+
+    alert("分類複製成功！");
+  } catch (error) {
+    console.error("複製慶功宴分類失敗：", error);
+    alert("複製分類失敗：" + error.message);
+  }
+});
+
 // 顯示慶功宴菜單
 // ================================
 
@@ -2386,19 +2485,20 @@ document.querySelectorAll("[data-celebration-category]").forEach(input => {
   price: Number(item.price)
 }));
 
-  const categories = [
-  ...new Set(
-    $("celebrationNewItemCategory").options.length
-      ? [
-          ...Array.from(
-            $("celebrationNewItemCategory").options
-          ).map(option => option.value),
-          ...items.map(item => item.category)
-        ]
-      : items.map(item => item.category)
-  )
-].filter(Boolean);
+ const currentEvent = celebrationEvents.find(
+  event => event.id === eventId
+);
 
+const categories = [
+  ...new Set([
+    ...(Array.isArray(currentEvent?.categories)
+      ? currentEvent.categories
+      : (currentEvent?.items || []).map(
+          item => item.category || "單品"
+        )),
+    ...items.map(item => item.category || "單品")
+  ])
+].filter(Boolean);
 await updateDoc(doc(db, "celebrationEvents", eventId), {
   items,
   categories,
@@ -2959,6 +3059,7 @@ $("saveCelebrationEventButton").addEventListener("click", async () => {
         location,
         deadline: new Date(deadline),
         status: "open",
+        categories: [],
         items: [],
         createdBy: currentUser.uid,
         createdAt: serverTimestamp(),
