@@ -369,38 +369,29 @@ $("celebrationEventId").value = event.id;
     if (celebrationEvents.some(event => event.id === oldValue)) {
       select.value = oldValue;
     }
-    // 家長選擇慶功宴場次
-  if (publicBox) {
-    publicBox.querySelectorAll("[data-select-celebration]").forEach(button => {
-      button.onclick = () => {
-        const eventId = button.dataset.selectCelebration;
-
-        const event = celebrationEvents.find(
-          item => item.id === eventId
-        );
-
-        if (!event || !isOpen(event)) {
-          alert("此慶功宴目前已停止報名。");
-          return;
-        }
-
-        selectedCelebrationEventId = eventId;
-
-        // 記錄目前選擇的場次
-        publicBox.querySelectorAll("[data-select-celebration]").forEach(item => {
-          item.textContent =
-            item.dataset.selectCelebration === eventId
-              ? "已選擇此場次"
-              : "我要報名";
-        });
-
-        // 顯示目前選擇的場次
-      renderCelebrationOrderMenu();
-     };
-    });
-  }
+    if (celebrationEvents.some(event => event.id === oldValue)) {
+      select.value = oldValue;
+    }
   }
 }
+// 慶功宴：選擇報名場次
+$("celebrationEventSelect").addEventListener("change", () => {
+  const eventId = $("celebrationEventSelect").value;
+
+  selectedCelebrationEventId = eventId;
+
+  const event = celebrationEvents.find(
+    item => item.id === eventId
+  );
+
+  if (!event || !isOpen(event)) {
+    selectedCelebrationEventId = "";
+    renderCelebrationOrderMenu();
+    return;
+  }
+
+  renderCelebrationOrderMenu();
+});
 function renderEventOptions() {
   const familySelect = $("familyEvent");
   const adminSelect = $("adminEvent");
