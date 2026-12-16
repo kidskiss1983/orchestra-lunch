@@ -520,7 +520,6 @@ $("submitCelebrationParentButton").addEventListener("click", async () => {
 
   const eventId = selectedCelebrationEventId;
   const memberId = $("celebrationParentMemberSelect").value;
-  const parentName = $("celebrationParentName").value.trim();
   const parentCount = Math.max(
     1,
     Math.floor(Number($("celebrationParentCount").value || 1))
@@ -542,11 +541,6 @@ $("submitCelebrationParentButton").addEventListener("click", async () => {
 
   if (!memberId) {
     alert("請先選擇關聯學生。");
-    return;
-  }
-
-  if (!parentName) {
-    alert("請輸入家長姓名。");
     return;
   }
 
@@ -587,7 +581,6 @@ $("submitCelebrationParentButton").addEventListener("click", async () => {
         memberId,
         memberName: member.name,
         type: "parent",
-        parentName,
         parentCount,
         items,
         total,
