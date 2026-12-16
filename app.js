@@ -99,11 +99,12 @@ subscribeCollection("celebrationEvents", data => {
   );
 
   renderCelebrationEventList();
+  renderCelebrationReportEventOptions();
 });
   // 監聽慶功宴報名資料
 subscribeCollection("celebrationRegistrations", data => {
   celebrationRegistrations = data;
-
+  renderCelebrationReports();
   console.log("慶功宴報名資料：", celebrationRegistrations);
 
   if (selectedCelebrationEventId) {
@@ -411,6 +412,235 @@ function renderCelebrationReportEventOptions() {
   }
 }
 
+function renderCelebrationReports() {
+  const eventId = $("celebrationReportEvent")?.value || "";
+
+  const memberBox = $("celebrationMemberReport");
+  const parentBox = $("celebrationParentReport");
+
+  if (!memberBox || !parentBox) return;
+
+  if (!eventId) {
+    memberBox.innerHTML =
+      '<p class="helper">請先選擇慶功宴場次。</p>';
+
+    parentBox.innerHTML =
+      '<p class="helper">請先選擇慶功宴場次。</p>';
+
+    return;
+  }
+
+  const members = activeMembers();
+
+  const students = members.filter(member =>
+    member.role !== "teacher" &&
+    !String(member.name || "").includes("老師")
+  );
+
+  const teachers = members.filter(member =>
+    member.role === "teacher" ||
+    String(member.name || "").includes("老師")
+  );
+
+  const registrations = celebrationRegistrations.filter(item =>
+    item.eventId === eventId
+  );
+
+  const memberRegistrations = registrations.filter(item =>
+    item.type === "member"
+  );
+
+  const parentRegistrations = registrations.filter(item =>
+    item.type === "parent"
+  );
+
+  const memberRegistrationMap = new Map(
+    memberRegistrations.map(item => [item.memberId, item])
+  );
+
+  const parentRegistrationMap = new Map(
+    parentRegistrations.map(item => [item.memberId, item])
+  );
+
+  function renderItemStatistics(list) {
+    const itemMap = new Map();
+
+    let total = 0;
+
+    list.forEach(registration => {
+      total += Number(registration.total || 0);
+
+      (registration.items || []).forEach(item => {
+        const key = item.itemId || item.name;
+
+        if (!itemMap.has(key)) {
+          itemMap.set(key, {
+            name: item.name,
+            unit: item.unit || "份",
+            qty: 0,
+            subtotal: 0
+          });
+        }
+
+        const current = itemMap.get(key);
+        current.qty += Number(item.qty || 0);
+        current.subtotal += Number(item.subtotal || 0);
+      });
+    });
+
+    const rows = [...itemMap.values()].map(item => `
+      <tr>
+        <td>${safe(item.name)}</td>
+        <td>${safe(item.unit)}</td>
+        <td>${item.qty}</td>
+        <td>$${item.subtotal.toLocaleString("zh-TW")}</td>
+      </tr>
+    `).join("");
+
+    return {
+      total,
+      rows: rows || '<tr><td colspan="4">尚無訂餐資料</td></tr>'
+    };
+  }
+
+  function renderMemberList(list) {
+    return list.map(member => {
+      const registration = memberRegistrationMap.get(member.id);
+
+      return `
+        <tr>
+          <td>${safe(member.name)}</td>
+          <td>${registration ? "已報名" : "尚未報名"}</td>
+          <td>${registration
+            ? (registration.items || []).map(item =>
+                `${safe(item.name)} × ${Number(item.qty || 0)}`
+              ).join("、")
+            : "—"
+          }</td>
+          <td>$${Number(registration?.total || 0).toLocaleString("zh-TW")}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  const memberStats = renderItemStatistics(memberRegistrations);
+  const parentStats = renderItemStatistics(parentRegistrations);
+
+  const registeredMemberCount = memberRegistrations.length;
+  const registeredParentCount = parentRegistrations.length;
+
+  const unregisteredStudents = students.filter(member =>
+    !memberRegistrationMap.has(member.id)
+  );
+
+  const unregisteredTeachers = teachers.filter(member =>
+    !memberRegistrationMap.has(member.id)
+  );
+
+  const unregisteredParents = students.filter(member =>
+    !parentRegistrationMap.has(member.id)
+  );
+
+  memberBox.innerHTML = `
+    <h4>學生／老師報名明細</h4>
+    <p>學生：${students.length} 人，已報名 ${students.length - unregisteredStudents.length} 人，未報名 ${unregisteredStudents.length} 人</p>
+    <p>老師：${teachers.length} 人，已報名 ${teachers.length - unregisteredTeachers.length} 人，未報名 ${unregisteredTeachers.length} 人</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>姓名</th>
+            <th>報名狀態</th>
+            <th>訂購餐點</th>
+            <th>金額</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${renderMemberList([...students, ...teachers])}
+        </tbody>
+      </table>
+    </div>
+
+    <h4>學生／老師餐點統計</h4>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>餐點</th>
+            <th>單位</th>
+            <th>數量</th>
+            <th>小計</th>
+          </tr>
+        </thead>
+        <tbody>${memberStats.rows}</tbody>
+      </table>
+    </div>
+
+    <p><strong>學生／老師訂餐總金額：$${memberStats.total.toLocaleString("zh-TW")}</strong></p>
+  `;
+
+  parentBox.innerHTML = `
+    <h4>家長報名統計</h4>
+    <p>已填寫家長報名：${registeredParentCount} 筆</p>
+    <p>尚未填寫家長報名：${unregisteredParents.length} 筆（請確認是否有家長出席）</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>關聯學生</th>
+            <th>成人數</th>
+            <th>兒童數</th>
+            <th>餐點</th>
+            <th>金額</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${students.map(member => {
+            const registration = parentRegistrationMap.get(member.id);
+
+            return `
+              <tr>
+                <td>${safe(member.name)}</td>
+                <td>${registration ? Number(registration.adultCount || 0) : "—"}</td>
+                <td>${registration ? Number(registration.childCount || 0) : "—"}</td>
+                <td>${registration
+                  ? (registration.items || []).map(item =>
+                      `${safe(item.name)} × ${Number(item.qty || 0)}`
+                    ).join("、")
+                  : "尚未填寫"
+                }</td>
+                <td>$${Number(registration?.total || 0).toLocaleString("zh-TW")}</td>
+              </tr>
+            `;
+          }).join("")}
+        </tbody>
+      </table>
+    </div>
+
+    <h4>家長餐點統計</h4>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>餐點</th>
+            <th>單位</th>
+            <th>數量</th>
+            <th>小計</th>
+          </tr>
+        </thead>
+        <tbody>${parentStats.rows}</tbody>
+      </table>
+    </div>
+
+    <p><strong>家長訂餐總金額：$${parentStats.total.toLocaleString("zh-TW")}</strong></p>
+  `;
+}
+// 慶功宴報表：切換場次
+$("celebrationReportEvent").addEventListener("change", () => {
+  renderCelebrationReports();
+});
 // 慶功宴：選擇報名場次
 $("celebrationEventSelect").addEventListener("change", () => {
   const eventId = $("celebrationEventSelect").value;
