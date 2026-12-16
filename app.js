@@ -1410,7 +1410,14 @@ function renderCelebrationMenuEditor() {
       ].name = el.value.trim();
     }
   );
-
+// 餐點分類
+document.querySelectorAll("[data-celebration-category]").forEach(el =>
+  el.onchange = () => {
+    celebrationDraftItems[
+      Number(el.dataset.celebrationCategory)
+    ].category = el.value;
+  }
+);
   // 計價方式
   document.querySelectorAll("[data-celebration-unit]").forEach(el =>
     el.onchange = () => {
@@ -1709,14 +1716,15 @@ $("addCelebrationMenuItemButton").addEventListener("click", () => {
     return;
   }
 
-  celebrationDraftItems.push({
-    id: crypto.randomUUID(),
-    name: "",
-    unit: "份",
-    price: 0
-  });
+celebrationDraftItems.push({
+  id: crypto.randomUUID(),
+  name: "",
+  category: "單品",
+  unit: "份",
+  price: 0
+});
 
-  renderCelebrationMenuEditor();
+renderCelebrationMenuEditor();
 });
 // ================================
 // 慶功宴：儲存菜單
