@@ -1642,6 +1642,9 @@ function renderCelebrationCategorySelect(event) {
 }
 
 // 顯示目前場次的分類管理清單
+
+
+
 function renderCelebrationCategoryList(event) {
   const box = $("celebrationCategoryList");
 
@@ -1653,7 +1656,7 @@ function renderCelebrationCategoryList(event) {
   }
 
   const categories = Array.isArray(event.categories)
-    ? event.categories
+    ? [...event.categories]
     : [...new Set(
         (event.items || []).map(item => item.category || "單品")
       )];
@@ -1662,77 +1665,200 @@ function renderCelebrationCategoryList(event) {
     ? categories.map((category, index) => `
         <div class="editor-row">
           <strong>${safe(category)}</strong>
+
+          <button
+            type="button"
+            class="button secondary"
+            data-move-celebration-category="${index}"
+            data-direction="-1"
+            ${index === 0 ? "disabled" : ""}
+          >上移</button>
+
+          <button
+            type="button"
+            class="button secondary"
+            data-move-celebration-category="${index}"
+            data-direction="1"
+            ${index === categories.length - 1 ? "disabled" : ""}
+          >下移</button>
+
+          <button
+            type="button"
+            class="button secondary"
+            data-edit-celebration-category="${index}"
+          >修改名稱</button>
+
+          <button
+            type="button"
+            class="button danger"
+            data-delete-celebration-category="${index}"
+          >刪除</button>
         </div>
       `).join("")
     : '<p class="empty">目前尚無分類。</p>';
+
+  // 修改分類名稱
+  box.querySelectorAll("[data-edit-celebration-category]").forEach(button => {
+    button.onclick = async () => {
+      if (!admin) {
+        alert("只有管理者可以修改分類。");
+        return;
+      }
+
+      const index = Number(button.dataset.editCelebrationCategory);
+      const oldCategory = categories[index];
+
+      const newCategory = prompt("請輸入新的分類名稱：", oldCategory);
+
+      if (newCategory === null) return;
+
+      const trimmedCategory = newCategory.trim();
+
+      if (!trimmedCategory) {
+        alert("分類名稱不可空白。");
+        return;
+      }
+
+      if (
+        trimmedCategory !== oldCategory &&
+        categories.includes(trimmedCategory)
+      ) {
+        alert("這個分類名稱已經存在。");
+        return;
+      }
+
+      const updatedCategories = [...categories];
+      updatedCategories[index] = trimmedCategory;
+
+      const updatedItems = (event.items || []).map(item => ({
+        ...item,
+        category: (item.category || "單品") === oldCategory
+          ? trimmedCategory
+          : (item.category || "單品")
+      }));
+
+      try {
+        await updateDoc(doc(db, "celebrationEvents", event.id), {
+          categories: updatedCategories,
+          items: updatedItems,
+          updatedAt: serverTimestamp()
+        });
+
+        event.categories = updatedCategories;
+        event.items = updatedItems;
+
+        celebrationDraftItems = updatedItems.map(item => ({
+          unit: "份",
+          ...item
+        }));
+
+        renderCelebrationCategorySelect(event);
+        renderCelebrationCategoryList(event);
+        renderCelebrationMenuEditor();
+        renderCelebrationOrderMenu();
+
+        alert("分類名稱修改成功！");
+      } catch (error) {
+        console.error("修改慶功宴分類失敗：", error);
+        alert("修改分類失敗：" + error.message);
+      }
+    };
+  });
+
+  // 刪除分類
+  box.querySelectorAll("[data-delete-celebration-category]").forEach(button => {
+    button.onclick = async () => {
+      if (!admin) {
+        alert("只有管理者可以刪除分類。");
+        return;
+      }
+
+      const index = Number(button.dataset.deleteCelebrationCategory);
+      const category = categories[index];
+
+      const usedItems = (event.items || []).filter(item =>
+        (item.category || "單品") === category
+      );
+
+      if (usedItems.length > 0) {
+        alert(
+          `「${category}」目前還有 ${usedItems.length} 道餐點使用，請先將餐點改到其他分類，再刪除此分類。`
+        );
+        return;
+      }
+
+      if (!confirm(`確定要刪除「${category}」分類嗎？`)) return;
+
+      const updatedCategories = categories.filter(
+        item => item !== category
+      );
+
+      try {
+        await updateDoc(doc(db, "celebrationEvents", event.id), {
+          categories: updatedCategories,
+          updatedAt: serverTimestamp()
+        });
+
+        event.categories = updatedCategories;
+
+        renderCelebrationCategorySelect(event);
+        renderCelebrationCategoryList(event);
+        renderCelebrationMenuEditor();
+        renderCelebrationOrderMenu();
+
+        alert("分類刪除成功！");
+      } catch (error) {
+        console.error("刪除慶功宴分類失敗：", error);
+        alert("刪除分類失敗：" + error.message);
+      }
+    };
+  });
+
+  // 分類排序
+  box.querySelectorAll("[data-move-celebration-category]").forEach(button => {
+    button.onclick = async () => {
+      if (!admin) {
+        alert("只有管理者可以調整分類順序。");
+        return;
+      }
+
+      const index = Number(button.dataset.moveCelebrationCategory);
+      const direction = Number(button.dataset.direction);
+      const targetIndex = index + direction;
+
+      if (targetIndex < 0 || targetIndex >= categories.length) return;
+
+      const updatedCategories = [...categories];
+
+      [
+        updatedCategories[index],
+        updatedCategories[targetIndex]
+      ] = [
+        updatedCategories[targetIndex],
+        updatedCategories[index]
+      ];
+
+      try {
+        await updateDoc(doc(db, "celebrationEvents", event.id), {
+          categories: updatedCategories,
+          updatedAt: serverTimestamp()
+        });
+
+        event.categories = updatedCategories;
+
+        renderCelebrationCategorySelect(event);
+        renderCelebrationCategoryList(event);
+        renderCelebrationOrderMenu();
+
+        alert("分類順序已更新！");
+      } catch (error) {
+        console.error("調整分類順序失敗：", error);
+        alert("調整分類順序失敗：" + error.message);
+      }
+    };
+  });
 }
 
-// 新增慶功宴專屬分類
-$("addCelebrationCategoryButton").addEventListener("click", async () => {
-  if (!admin) {
-    alert("只有管理者可以設定分類。");
-    return;
-  }
-
-  const eventId = $("celebrationMenuEvent").value;
-
-  if (!eventId) {
-    alert("請先選擇慶功宴場次。");
-    return;
-  }
-
-  const input = $("celebrationNewCategoryName");
-  const category = input.value.trim();
-
-  if (!category) {
-    alert("請輸入分類名稱。");
-    return;
-  }
-
-  const event = celebrationEvents.find(item => item.id === eventId);
-
-  if (!event) {
-    alert("找不到目前選擇的慶功宴場次。");
-    return;
-  }
-
-  const categories = Array.isArray(event.categories)
-    ? [...event.categories]
-    : [...new Set(
-        (event.items || []).map(item => item.category || "單品")
-      )];
-
-  if (categories.includes(category)) {
-    alert("這個分類已經存在。");
-    return;
-  }
-
-  categories.push(category);
-
-  try {
-    await updateDoc(doc(db, "celebrationEvents", eventId), {
-      categories,
-      updatedAt: serverTimestamp()
-    });
-
-    input.value = "";
-
-    renderCelebrationCategorySelect({
-      ...event,
-      categories
-    });
-
-    renderCelebrationCategoryList({
-      ...event,
-      categories
-    });
-
-    alert("分類新增成功！");
-  } catch (error) {
-    console.error("新增慶功宴分類失敗：", error);
-    alert("新增分類失敗：" + error.message);
-  }
-});
 
 // 顯示慶功宴菜單
 // ================================
