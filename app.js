@@ -520,10 +520,8 @@ $("submitCelebrationParentButton").addEventListener("click", async () => {
 
   const eventId = selectedCelebrationEventId;
   const memberId = $("celebrationParentMemberSelect").value;
-  const parentCount = Math.max(
-    1,
-    Math.floor(Number($("celebrationParentCount").value || 1))
-  );
+  const adultCount = Number($("celebrationAdultCount").value);
+const childCount = Number($("celebrationChildCount").value);
 
   const event = celebrationEvents.find(
     item => item.id === eventId
@@ -581,7 +579,8 @@ $("submitCelebrationParentButton").addEventListener("click", async () => {
         memberId,
         memberName: member.name,
         type: "parent",
-        parentCount,
+        adultCount,
+        childCount,
         items,
         total,
         createdAt: oldRegistration?.createdAt || serverTimestamp(),
