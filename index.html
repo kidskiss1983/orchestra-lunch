@@ -237,7 +237,34 @@
 <select id="celebrationMenuEvent">
   <option value="">請先建立慶功宴</option>
 </select>
-<div>
+<hr>
+
+<h4>慶功宴專屬分類管理</h4>
+
+<div class="editor-row">
+  <div>
+    <label for="celebrationNewCategoryName">新增分類名稱</label>
+    <input
+      id="celebrationNewCategoryName"
+      type="text"
+      placeholder="例如：火鍋、炸物、湯品"
+    >
+  </div>
+
+  <button
+    type="button"
+    id="addCelebrationCategoryButton"
+    class="button secondary"
+  >
+    ＋新增分類
+  </button>
+</div>
+
+<div id="celebrationCategoryList"></div>
+
+<hr>
+  
+  <div>
   <label for="celebrationNewItemCategory">新增餐點分類</label>
   <select id="celebrationNewItemCategory">
     <option value="">請先選擇慶功宴場次</option>
