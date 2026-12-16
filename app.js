@@ -630,6 +630,8 @@ $("celebrationAdultCount").value =
 
 $("celebrationChildCount").value =
   registration?.childCount ?? 0;
+  $("celebrationChildCutlery").value =
+  registration?.childCutlery || "不需要";
   $("submitCelebrationParentButton").textContent =
     registration ? "更新" : "送出";
 });
