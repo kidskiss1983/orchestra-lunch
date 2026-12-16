@@ -2034,6 +2034,94 @@ $("addCelebrationCategoryButton").addEventListener("click", async () => {
     alert("新增分類失敗：" + error.message);
   }
 });
+// 慶功宴網址 AI 辨識結果暫存
+let celebrationUrlRecognizedItems = [];
+
+// 顯示慶功宴網址 AI 辨識結果
+function renderCelebrationUrlRecognizedItems() {
+  const eventId = $("celebrationMenuEvent").value;
+
+  const event = celebrationEvents.find(
+    item => item.id === eventId
+  );
+
+  let categories = Array.isArray(event?.categories)
+    ? [...event.categories]
+    : [];
+
+  if (!categories.length) {
+    categories = [
+      ...new Set(
+        (event?.items || []).map(item => item.category || "單品")
+      )
+    ];
+  }
+
+  if (!categories.length) {
+    categories = ["其他"];
+  }
+
+  $("celebrationMenuUrlList").innerHTML =
+    celebrationUrlRecognizedItems.map((item, i) => `
+      <div class="editor-row">
+        <div>
+          <label>餐點名稱</label>
+          <input
+            data-celebration-url-name="${i}"
+            value="${safe(item.name)}"
+          >
+        </div>
+
+        <div>
+          <label>餐點分類</label>
+          <select data-celebration-url-category="${i}">
+            ${categories.map(category => `
+              <option
+                value="${safe(category)}"
+                ${(item.category || categories[0]) === category ? "selected" : ""}
+              >
+                ${safe(category)}
+              </option>
+            `).join("")}
+          </select>
+        </div>
+
+        <div>
+          <label>單價（元）</label>
+          <input
+            type="number"
+            min="0"
+            data-celebration-url-price="${i}"
+            value="${Number(item.price || 0)}"
+          >
+        </div>
+      </div>
+    `).join("");
+
+  document.querySelectorAll("[data-celebration-url-name]").forEach(el => {
+    el.onchange = () => {
+      celebrationUrlRecognizedItems[
+        Number(el.dataset.celebrationUrlName)
+      ].name = el.value.trim();
+    };
+  });
+
+  document.querySelectorAll("[data-celebration-url-category]").forEach(el => {
+    el.onchange = () => {
+      celebrationUrlRecognizedItems[
+        Number(el.dataset.celebrationUrlCategory)
+      ].category = el.value;
+    };
+  });
+
+  document.querySelectorAll("[data-celebration-url-price]").forEach(el => {
+    el.onchange = () => {
+      celebrationUrlRecognizedItems[
+        Number(el.dataset.celebrationUrlPrice)
+      ].price = Math.max(0, Number(el.value || 0));
+    };
+  });
+}
 
 
 // 顯示慶功宴菜單
