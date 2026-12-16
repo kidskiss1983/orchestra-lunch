@@ -1783,11 +1783,12 @@ $("saveCelebrationMenuButton").addEventListener("click", async () => {
 
   try {
     const items = celebrationDraftItems.map(item => ({
-      id: item.id || crypto.randomUUID(),
-      name: item.name,
-      unit: item.unit === "顆" ? "顆" : "份",
-      price: Number(item.price)
-    }));
+  id: item.id || crypto.randomUUID(),
+  name: item.name,
+  category: item.category || "單品",
+  unit: item.unit === "顆" ? "顆" : "份",
+  price: Number(item.price)
+}));
 
     await updateDoc(doc(db, "celebrationEvents", eventId), {
       items,
