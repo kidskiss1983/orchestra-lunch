@@ -143,10 +143,14 @@ subscribeCollection("celebrationRegistrations", data => {
 function renderCelebrationEventList() {
   const box = $("celebrationEventList");
   const select = $("celebrationMenuEvent");
-    // 家長端：顯示開放報名的慶功宴
-  const publicBox = $("celebrationOpenEvents");
 
-  if (publicBox) {
+  // 家長端：慶功宴場次下拉選單
+  const publicSelect = $("celebrationEventSelect");
+  const eventInfo = $("celebrationEventInfo");
+
+  if (publicSelect) {
+    const oldValue = selectedCelebrationEventId;
+
     const now = new Date();
 
     const openEvents = celebrationEvents.filter(event => {
@@ -158,52 +162,54 @@ function renderCelebrationEventList() {
           ? new Date(event.deadline)
           : null;
 
-      return !deadline || isNaN(deadline.getTime()) || deadline > now;
+      return !deadline ||
+        ( !isNaN(deadline.getTime()) && deadline > now );
     });
 
-    if (!openEvents.length) {
-      publicBox.innerHTML =
-        '<p class="empty">目前沒有開放報名的慶功宴。</p>';
-    } else {
-      publicBox.innerHTML = openEvents.map(event => {
-        const deadline = event.deadline?.toDate
-          ? event.deadline.toDate()
-          : event.deadline
-            ? new Date(event.deadline)
-            : null;
+    publicSelect.innerHTML = openEvents.length
+      ? '<option value="">請選擇慶功宴場次</option>' +
+        openEvents.map(event =>
+          `<option value="${safe(event.id)}">
+            ${safe(event.date || "")}｜${safe(event.name)}
+          </option>`
+        ).join("")
+      : '<option value="">目前沒有開放報名的慶功宴</option>';
 
-        const deadlineText =
+    if (openEvents.some(event => event.id === oldValue)) {
+      publicSelect.value = oldValue;
+    } else {
+      selectedCelebrationEventId = "";
+      publicSelect.value = "";
+    }
+
+    const selectedEvent = openEvents.find(
+      event => event.id === publicSelect.value
+    );
+
+    if (selectedEvent && eventInfo) {
+      const deadline = selectedEvent.deadline?.toDate
+        ? selectedEvent.deadline.toDate()
+        : selectedEvent.deadline
+          ? new Date(selectedEvent.deadline)
+          : null;
+
+      eventInfo.textContent =
+        `場次：${selectedEvent.name}｜` +
+        `日期：${selectedEvent.date || ""}｜` +
+        `地點：${selectedEvent.location || "尚未設定"}｜` +
+        `截止：${
           deadline && !isNaN(deadline.getTime())
             ? deadline.toLocaleString("zh-TW")
-            : "未設定";
+            : "未設定"
+        }`;
 
-        return `
-          <div class="menu-item">
-            <div>
-              <div class="menu-name">${safe(event.name)}</div>
-              <div class="menu-price">
-                日期：${safe(event.date || "")}
-              </div>
-              <div class="menu-price">
-                地點：${safe(event.location || "尚未設定")}
-              </div>
-              <div class="menu-price">
-                報名截止：${safe(deadlineText)}
-              
-                <button
-  type="button"
-  class="button primary"
-  data-select-celebration="${safe(event.id)}"
->
-  我要報名
-</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
+      eventInfo.classList.remove("hidden");
+    } else if (eventInfo) {
+      eventInfo.textContent = "";
+      eventInfo.classList.add("hidden");
     }
   }
+
 
   // 更新慶功宴場次清單
   if (box) {
