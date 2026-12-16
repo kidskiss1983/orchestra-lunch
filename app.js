@@ -1972,6 +1972,70 @@ targetEvent.categories = [...mergedCategories];
   }
 });
 
+// 新增慶功宴專屬分類
+$("addCelebrationCategoryButton").addEventListener("click", async () => {
+  if (!admin) {
+    alert("只有管理者可以設定分類。");
+    return;
+  }
+
+  const eventId = $("celebrationMenuEvent").value;
+
+  if (!eventId) {
+    alert("請先選擇慶功宴場次。");
+    return;
+  }
+
+  const input = $("celebrationNewCategoryName");
+  const category = input.value.trim();
+
+  if (!category) {
+    alert("請輸入分類名稱。");
+    return;
+  }
+
+  const event = celebrationEvents.find(item => item.id === eventId);
+
+  if (!event) {
+    alert("找不到目前選擇的慶功宴場次。");
+    return;
+  }
+
+  const categories = Array.isArray(event.categories)
+    ? [...event.categories]
+    : [...new Set(
+        (event.items || []).map(item => item.category || "單品")
+      )];
+
+  if (categories.includes(category)) {
+    alert("這個分類已經存在。");
+    return;
+  }
+
+  categories.push(category);
+
+  try {
+    await updateDoc(doc(db, "celebrationEvents", eventId), {
+      categories,
+      updatedAt: serverTimestamp()
+    });
+
+    event.categories = categories;
+    input.value = "";
+
+    renderCelebrationCategorySelect(event);
+    renderCelebrationCategoryList(event);
+    renderCelebrationMenuEditor();
+    renderCelebrationOrderMenu();
+
+    alert("分類新增成功！");
+  } catch (error) {
+    console.error("新增慶功宴分類失敗：", error);
+    alert("新增分類失敗：" + error.message);
+  }
+});
+
+
 // 顯示慶功宴菜單
 // ================================
 
