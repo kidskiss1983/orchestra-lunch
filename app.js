@@ -1605,6 +1605,42 @@ if (!selected.length) {
 
 let celebrationDraftItems = [];
 
+// 依照慶功宴場次載入專屬餐點分類
+function renderCelebrationCategorySelect(event) {
+  const select = $("celebrationNewItemCategory");
+
+  if (!select) return;
+
+  if (!event) {
+    select.innerHTML = `
+      <option value="">請先選擇慶功宴場次</option>
+    `;
+    return;
+  }
+
+  let categories = Array.isArray(event.categories)
+    ? event.categories.filter(Boolean)
+    : [];
+
+  if (!categories.length) {
+    categories = [
+      ...new Set(
+        (event.items || []).map(item => item.category || "單品")
+      )
+    ];
+  }
+
+  if (!categories.length) {
+    categories = ["單品"];
+  }
+
+  select.innerHTML = categories.map(category => `
+    <option value="${safe(category)}">
+      ${safe(category)}
+    </option>
+  `).join("");
+}
+
 // 顯示慶功宴菜單
 // ================================
 function renderCelebrationMenuEditor() {
@@ -1961,7 +1997,9 @@ $("celebrationMenuEvent").addEventListener("change", () => {
         ...item
       }))
     : [];
-
+  
+  renderCelebrationCategorySelect(event);
+  
   renderCelebrationMenuEditor();
 
   $("celebrationMenuMessage").classList.add("hidden");
@@ -1983,10 +2021,17 @@ $("addCelebrationMenuItemButton").addEventListener("click", () => {
     return;
   }
 
+const category = $("celebrationNewItemCategory").value;
+
+if (!category) {
+  alert("請先確認目前場次已有餐點分類。");
+  return;
+}
+
 celebrationDraftItems.push({
   id: crypto.randomUUID(),
   name: "",
-  category: $("celebrationNewItemCategory").value || "單品",
+  category,
   unit: "份",
   price: 0
 });
@@ -2057,10 +2102,24 @@ $("saveCelebrationMenuButton").addEventListener("click", async () => {
   price: Number(item.price)
 }));
 
-    await updateDoc(doc(db, "celebrationEvents", eventId), {
-      items,
-      updatedAt: serverTimestamp()
-    });
+  const categories = [
+  ...new Set(
+    $("celebrationNewItemCategory").options.length
+      ? [
+          ...Array.from(
+            $("celebrationNewItemCategory").options
+          ).map(option => option.value),
+          ...items.map(item => item.category)
+        ]
+      : items.map(item => item.category)
+  )
+].filter(Boolean);
+
+await updateDoc(doc(db, "celebrationEvents", eventId), {
+  items,
+  categories,
+  updatedAt: serverTimestamp()
+});
 
     celebrationDraftItems = items;
 
