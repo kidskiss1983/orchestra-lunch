@@ -391,6 +391,26 @@ $("celebrationEventId").value = event.id;
     }
   }
 }
+
+function renderCelebrationReportEventOptions() {
+  const select = $("celebrationReportEvent");
+  if (!select) return;
+
+  const oldValue = select.value;
+
+  select.innerHTML =
+    '<option value="">請選擇慶功宴場次</option>' +
+    celebrationEvents.map(event => `
+      <option value="${safe(event.id)}">
+        ${safe(event.date || "")}｜${safe(event.name)}
+      </option>
+    `).join("");
+
+  if (celebrationEvents.some(event => event.id === oldValue)) {
+    select.value = oldValue;
+  }
+}
+
 // 慶功宴：選擇報名場次
 $("celebrationEventSelect").addEventListener("change", () => {
   const eventId = $("celebrationEventSelect").value;
