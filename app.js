@@ -1410,14 +1410,7 @@ function renderCelebrationMenuEditor() {
       ].name = el.value.trim();
     }
   );
-// 餐點分類
-document.querySelectorAll("[data-celebration-category]").forEach(el =>
-  el.onchange = () => {
-    celebrationDraftItems[
-      Number(el.dataset.celebrationCategory)
-    ].category = el.value;
-  }
-);
+
   // 計價方式
   document.querySelectorAll("[data-celebration-unit]").forEach(el =>
     el.onchange = () => {
@@ -1844,16 +1837,6 @@ function renderItemEditor(){
     value="${safe(it.name)}"
     placeholder="例如：便當、水餃"
   >
-</div>
-<div>
-  <label>餐點分類</label>
-  <select data-celebration-category="${i}">
-    <option value="定食" ${(it.category || "單品") === "定食" ? "selected" : ""}>定食</option>
-    <option value="丼" ${it.category === "丼" ? "selected" : ""}>丼</option>
-    <option value="烏龍麵" ${it.category === "烏龍麵" ? "selected" : ""}>烏龍麵</option>
-    <option value="單品" ${(it.category || "單品") === "單品" ? "selected" : ""}>單品</option>
-    <option value="甜點／飲料" ${it.category === "甜點／飲料" ? "selected" : ""}>甜點／飲料</option>
-  </select>
 </div>
       <div>
         <label>計價方式</label>
