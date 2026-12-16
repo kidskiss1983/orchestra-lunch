@@ -625,9 +625,6 @@ $("celebrationParentMemberSelect").addEventListener("change", () => {
     input.value = savedItem ? savedItem.qty : 0;
   });
 
-  $("celebrationParentName").value =
-    registration?.parentName || "";
-
   $("celebrationParentCount").value =
     registration?.parentCount || 1;
 
@@ -823,10 +820,10 @@ function renderCelebrationMemberOptions() {
     );
 
     parentSelect.innerHTML =
-      '<option value="">請選擇關聯學生</option>' +
-      students.map(member =>
-        `<option value="${safe(member.id)}">${safe(member.name)}</option>`
-      ).join("");
+  '<option value="">請選擇關聯學生</option>' +
+  students.map(member =>
+    `<option value="${safe(member.id)}">${safe(member.name)}（家長）</option>`
+  ).join("");
   }
 }
 
