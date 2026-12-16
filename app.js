@@ -1922,11 +1922,24 @@ $("copyCelebrationCategoryButton").addEventListener("click", async () => {
     return;
   }
 
-  const sourceCategories = Array.isArray(sourceEvent.categories)
-    ? sourceEvent.categories
-    : [...new Set(
-        (sourceEvent.items || []).map(item => item.category || "單品")
-      )];
+ const sourceCategories = Array.isArray(sourceEvent.categories)
+  ? sourceEvent.categories
+  : [...new Set(
+      (sourceEvent.items || []).map(item => item.category || "單品")
+    )];
+
+const targetCategories = Array.isArray(targetEvent.categories)
+  ? targetEvent.categories
+  : [...new Set(
+      (targetEvent.items || []).map(item => item.category || "單品")
+    )];
+
+const mergedCategories = [
+  ...new Set([
+    ...targetCategories,
+    ...sourceCategories
+  ])
+];
 
   if (!sourceCategories.length) {
     alert("來源場次目前沒有分類可以複製。");
@@ -1941,11 +1954,11 @@ $("copyCelebrationCategoryButton").addEventListener("click", async () => {
 
   try {
     await updateDoc(doc(db, "celebrationEvents", targetEventId), {
-      categories: sourceCategories,
-      updatedAt: serverTimestamp()
-    });
+  categories: mergedCategories,
+  updatedAt: serverTimestamp()
+});
 
-    targetEvent.categories = [...sourceCategories];
+targetEvent.categories = [...mergedCategories];
 
     renderCelebrationCategorySelect(targetEvent);
     renderCelebrationCategoryList(targetEvent);
