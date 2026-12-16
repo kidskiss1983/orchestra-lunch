@@ -182,7 +182,7 @@
 @media print {
   @page {
     size: A4 portrait;
-    margin: 10mm;
+    margin: 15mm 12mm;
   }
   body.print-celebration-member .celebration-report-details,
   body.print-celebration-parent .celebration-report-details,
