@@ -103,10 +103,22 @@ subscribeCollection("celebrationEvents", data => {
   // 監聽慶功宴報名資料
 subscribeCollection("celebrationRegistrations", data => {
   celebrationRegistrations = data;
-console.log("慶功宴報名資料：", celebrationRegistrations);
-  // 資料載入後，重新整理慶功宴餐點
+
+  console.log("慶功宴報名資料：", celebrationRegistrations);
+
   if (selectedCelebrationEventId) {
     renderCelebrationOrderMenu();
+
+    const memberId = $("celebrationMemberSelect").value;
+    const parentMemberId = $("celebrationParentMemberSelect").value;
+
+    if (memberId) {
+      restoreCelebrationRegistration("member", memberId);
+    }
+
+    if (parentMemberId) {
+      restoreCelebrationRegistration("parent", parentMemberId);
+    }
   }
 });
   subscribeCollection("lunchMembers", data=>{
@@ -403,24 +415,9 @@ $("celebrationMemberSelect").addEventListener("change", () => {
 
   renderCelebrationOrderMenu();
 
-  const registration = celebrationRegistrations.find(item =>
-    item.eventId === selectedCelebrationEventId &&
-    item.type === "member" &&
-    item.memberId === memberId
-  );
-
-  const inputs = document.querySelectorAll("[data-member-meal]");
-
-  inputs.forEach(input => {
-    const savedItem = registration?.items?.find(
-      item => item.itemId === input.dataset.memberMeal
-    );
-
-    input.value = savedItem ? savedItem.qty : 0;
-  });
-
-  $("submitCelebrationMemberButton").textContent =
-    registration ? "更新" : "送出";
+  if (memberId) {
+    restoreCelebrationRegistration("member", memberId);
+  }
 });
 
 
@@ -609,63 +606,11 @@ $("celebrationParentMemberSelect").addEventListener("change", () => {
 
   renderCelebrationOrderMenu();
 
-  const registration = celebrationRegistrations.find(item =>
-    item.eventId === selectedCelebrationEventId &&
-    item.type === "parent" &&
-    item.memberId === memberId
-  );
-
-  const inputs = document.querySelectorAll("[data-parent-meal]");
-
-  inputs.forEach(input => {
-    const savedItem = registration?.items?.find(
-      item => item.itemId === input.dataset.parentMeal
-    );
-
-    input.value = savedItem ? savedItem.qty : 0;
-  });
-
-$("celebrationAdultCount").value =
-  registration?.adultCount ?? 1;
-
-$("celebrationChildCount").value =
-  registration?.childCount ?? 0;
-  $("celebrationChildCutlery").value =
-  registration?.childCutlery || "不需要";
-  $("submitCelebrationParentButton").textContent =
-    registration ? "更新" : "送出";
+  if (memberId) {
+    restoreCelebrationRegistration("parent", memberId);
+  }
 });
-// 慶功宴：選擇關聯學生
-$("celebrationParentMemberSelect").addEventListener("change", () => {
-  const memberId = $("celebrationParentMemberSelect").value;
 
-  renderCelebrationOrderMenu();
-
-  const registration = celebrationRegistrations.find(item =>
-    item.eventId === selectedCelebrationEventId &&
-    item.type === "parent" &&
-    item.memberId === memberId
-  );
-
-  const inputs = document.querySelectorAll("[data-parent-meal]");
-
-  inputs.forEach(input => {
-    const savedItem = registration?.items?.find(
-      item => item.itemId === input.dataset.parentMeal
-    );
-
-    input.value = savedItem ? savedItem.qty : 0;
-  });
-
-  $("celebrationParentName").value =
-    registration?.parentName || "";
-
-  $("celebrationParentCount").value =
-    registration?.parentCount || 1;
-
-  $("submitCelebrationParentButton").textContent =
-    registration ? "更新" : "送出";
-});
 function renderEventOptions() {
   const familySelect = $("familyEvent");
   const adminSelect = $("adminEvent");
@@ -1531,7 +1476,47 @@ function getCelebrationSelectedItems(prefix, event) {
 
   return selectedItems;
 }
+// 載入已儲存的慶功宴報名資料
+function restoreCelebrationRegistration(prefix, memberId) {
+  const type = prefix === "member" ? "member" : "parent";
 
+  const registration = celebrationRegistrations.find(item =>
+    item.eventId === selectedCelebrationEventId &&
+    item.type === type &&
+    item.memberId === memberId
+  );
+
+  const inputs = document.querySelectorAll(
+    `[data-${prefix}-meal]`
+  );
+
+  inputs.forEach(input => {
+    const savedItem = registration?.items?.find(
+      item => item.itemId === input.dataset[`${prefix}Meal`]
+    );
+
+    input.value = savedItem ? savedItem.qty : 0;
+  });
+
+  if (prefix === "parent") {
+    $("celebrationAdultCount").value =
+      registration?.adultCount ?? 1;
+
+    $("celebrationChildCount").value =
+      registration?.childCount ?? 0;
+
+    $("celebrationChildCutlery").value =
+      registration?.childCutlery || "不需要";
+  }
+
+  const button = prefix === "member"
+    ? $("submitCelebrationMemberButton")
+    : $("submitCelebrationParentButton");
+
+  button.textContent = registration ? "更新" : "送出";
+
+  renderCelebrationSelectedItems(prefix);
+}
 function getCelebrationTotal(items) {
   return items.reduce(
     (sum, item) => sum + Number(item.subtotal || 0),
@@ -1679,40 +1664,6 @@ function renderCelebrationOrderMenu() {
       '<h4>家長餐點</h4>' + menuHTML("parent");
   }
 
-  // 恢復學生／老師已儲存的餐點數量
-  const memberId = $("celebrationMemberSelect").value;
-
-  const memberRegistration = celebrationRegistrations.find(item =>
-    item.eventId === selectedCelebrationEventId &&
-    item.type === "member" &&
-    item.memberId === memberId
-  );
-
-  document.querySelectorAll("[data-member-meal]").forEach(input => {
-    const savedItem = memberRegistration?.items?.find(
-      item => item.itemId === input.dataset.memberMeal
-    );
-
-    input.value = savedItem ? savedItem.qty : 0;
-  });
-
-  // 恢復家長已儲存的餐點數量
-  const parentMemberId = $("celebrationParentMemberSelect").value;
-
-  const parentRegistration = celebrationRegistrations.find(item =>
-    item.eventId === selectedCelebrationEventId &&
-    item.type === "parent" &&
-    item.memberId === parentMemberId
-  );
-
-  document.querySelectorAll("[data-parent-meal]").forEach(input => {
-    const savedItem = parentRegistration?.items?.find(
-      item => item.itemId === input.dataset.parentMeal
-    );
-
-    input.value = savedItem ? savedItem.qty : 0;
-  });
-
   bindCelebrationMealInputs();
 
   renderCelebrationSelectedItems("member");
@@ -1857,7 +1808,16 @@ function renderItemEditor(){
         <label>餐點名稱</label>
         <input data-item-name="${i}" value="${safe(it.name)}" placeholder="例如：便當、水餃">
       </div>
-
+<div>
+  <label>餐點分類</label>
+  <select data-item-category="${i}">
+    <option value="定食" ${(it.category || "單品") === "定食" ? "selected" : ""}>定食</option>
+    <option value="丼" ${it.category === "丼" ? "selected" : ""}>丼</option>
+    <option value="烏龍麵" ${it.category === "烏龍麵" ? "selected" : ""}>烏龍麵</option>
+    <option value="單品" ${(it.category || "單品") === "單品" ? "selected" : ""}>單品</option>
+    <option value="甜點／飲料" ${it.category === "甜點／飲料" ? "selected" : ""}>甜點／飲料</option>
+  </select>
+</div>
       <div>
         <label>計價方式</label>
         <select data-item-unit="${i}">
@@ -1886,7 +1846,11 @@ function renderItemEditor(){
       draftItems[Number(el.dataset.itemUnit)].unit = el.value;
     }
   );
-
+document.querySelectorAll("[data-item-category]").forEach(el =>
+  el.onchange = () => {
+    draftItems[Number(el.dataset.itemCategory)].category = el.value;
+  }
+);
   document.querySelectorAll("[data-item-price]").forEach(el =>
     el.onchange = () => {
       draftItems[Number(el.dataset.itemPrice)].price = Math.max(0, Number(el.value || 0));
