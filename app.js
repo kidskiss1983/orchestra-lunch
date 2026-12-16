@@ -1641,12 +1641,138 @@ function renderCelebrationCategorySelect(event) {
   `).join("");
 }
 
+// 顯示目前場次的分類管理清單
+function renderCelebrationCategoryList(event) {
+  const box = $("celebrationCategoryList");
+
+  if (!box) return;
+
+  if (!event) {
+    box.innerHTML = '<p class="empty">請先選擇慶功宴場次。</p>';
+    return;
+  }
+
+  const categories = Array.isArray(event.categories)
+    ? event.categories
+    : [...new Set(
+        (event.items || []).map(item => item.category || "單品")
+      )];
+
+  box.innerHTML = categories.length
+    ? categories.map((category, index) => `
+        <div class="editor-row">
+          <strong>${safe(category)}</strong>
+        </div>
+      `).join("")
+    : '<p class="empty">目前尚無分類。</p>';
+}
+
+// 新增慶功宴專屬分類
+$("addCelebrationCategoryButton").addEventListener("click", async () => {
+  if (!admin) {
+    alert("只有管理者可以設定分類。");
+    return;
+  }
+
+  const eventId = $("celebrationMenuEvent").value;
+
+  if (!eventId) {
+    alert("請先選擇慶功宴場次。");
+    return;
+  }
+
+  const input = $("celebrationNewCategoryName");
+  const category = input.value.trim();
+
+  if (!category) {
+    alert("請輸入分類名稱。");
+    return;
+  }
+
+  const event = celebrationEvents.find(item => item.id === eventId);
+
+  if (!event) {
+    alert("找不到目前選擇的慶功宴場次。");
+    return;
+  }
+
+  const categories = Array.isArray(event.categories)
+    ? [...event.categories]
+    : [...new Set(
+        (event.items || []).map(item => item.category || "單品")
+      )];
+
+  if (categories.includes(category)) {
+    alert("這個分類已經存在。");
+    return;
+  }
+
+  categories.push(category);
+
+  try {
+    await updateDoc(doc(db, "celebrationEvents", eventId), {
+      categories,
+      updatedAt: serverTimestamp()
+    });
+
+    input.value = "";
+
+    renderCelebrationCategorySelect({
+      ...event,
+      categories
+    });
+
+    renderCelebrationCategoryList({
+      ...event,
+      categories
+    });
+
+    alert("分類新增成功！");
+  } catch (error) {
+    console.error("新增慶功宴分類失敗：", error);
+    alert("新增分類失敗：" + error.message);
+  }
+});
+
 // 顯示慶功宴菜單
 // ================================
+
 function renderCelebrationMenuEditor() {
+  const eventId = $("celebrationMenuEvent").value;
+
+  const event = celebrationEvents.find(
+    item => item.id === eventId
+  );
+
+  let categories = Array.isArray(event?.categories)
+    ? [...event.categories]
+    : [];
+
+  if (!categories.length) {
+    categories = [
+      ...new Set(
+        (event?.items || []).map(item => item.category || "單品")
+      )
+    ];
+  }
+
+  // 確保草稿中既有餐點的分類也能顯示
+  celebrationDraftItems.forEach(item => {
+    const category = item.category || "單品";
+
+    if (!categories.includes(category)) {
+      categories.push(category);
+    }
+  });
+
+  if (!categories.length) {
+    categories = ["單品"];
+  }
+
   $("celebrationMenuEditor").innerHTML =
     celebrationDraftItems.map((it, i) => `
       <div class="editor-row">
+
         <div>
           <label>餐點名稱</label>
           <input
@@ -1654,6 +1780,20 @@ function renderCelebrationMenuEditor() {
             value="${safe(it.name)}"
             placeholder="例如：雞腿飯、水餃"
           >
+        </div>
+
+        <div>
+          <label>餐點分類</label>
+          <select data-celebration-category="${i}">
+            ${categories.map(category => `
+              <option
+                value="${safe(category)}"
+                ${(it.category || "單品") === category ? "selected" : ""}
+              >
+                ${safe(category)}
+              </option>
+            `).join("")}
+          </select>
         </div>
 
         <div>
@@ -1685,6 +1825,7 @@ function renderCelebrationMenuEditor() {
           class="button danger"
           data-celebration-remove="${i}"
         >刪除</button>
+
       </div>
     `).join("");
 
@@ -1694,6 +1835,15 @@ function renderCelebrationMenuEditor() {
       celebrationDraftItems[
         Number(el.dataset.celebrationName)
       ].name = el.value.trim();
+    }
+  );
+
+  // 餐點分類
+  document.querySelectorAll("[data-celebration-category]").forEach(el =>
+    el.onchange = () => {
+      celebrationDraftItems[
+        Number(el.dataset.celebrationCategory)
+      ].category = el.value;
     }
   );
 
@@ -1722,11 +1872,12 @@ function renderCelebrationMenuEditor() {
         Number(el.dataset.celebrationRemove),
         1
       );
+
       renderCelebrationMenuEditor();
     }
   );
 }
-  
+
 // ================================
 // 慶功宴：顯示家長與學生共用菜單
 // ================================
@@ -1998,7 +2149,8 @@ $("celebrationMenuEvent").addEventListener("change", () => {
       }))
     : [];
   
-  renderCelebrationCategorySelect(event);
+ renderCelebrationCategorySelect(event);
+ renderCelebrationCategoryList(event);
   
   renderCelebrationMenuEditor();
 
