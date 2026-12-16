@@ -100,6 +100,10 @@ subscribeCollection("celebrationEvents", data => {
 
   renderCelebrationEventList();
 });
+  // 監聽慶功宴報名資料
+subscribeCollection("celebrationRegistrations", data => {
+  celebrationRegistrations = data;
+});
   subscribeCollection("lunchMembers", data=>{
     members=data.sort((a,b)=>(a.name||"").localeCompare(b.name||"","zh-Hant"));
     renderMemberOptions();
@@ -1224,6 +1228,46 @@ function renderCelebrationMenuEditor() {
 // ================================
 // 慶功宴：顯示家長與學生共用菜單
 // ================================
+
+// ================================
+// 慶功宴：整理報名餐點資料
+// ================================
+
+function getCelebrationSelectedItems(prefix, event) {
+  const selectedItems = [];
+
+  (event.items || []).forEach(item => {
+    const input = document.querySelector(
+      `[data-${prefix}-meal="${item.id}"]`
+    );
+
+    const qty = Math.max(
+      0,
+      Math.floor(Number(input?.value || 0))
+    );
+
+    if (qty > 0) {
+      selectedItems.push({
+        itemId: item.id,
+        name: item.name,
+        unit: item.unit === "顆" ? "顆" : "份",
+        price: Number(item.price),
+        qty,
+        subtotal: Number(item.price) * qty
+      });
+    }
+  });
+
+  return selectedItems;
+}
+
+function getCelebrationTotal(items) {
+  return items.reduce(
+    (sum, item) => sum + Number(item.subtotal || 0),
+    0
+  );
+}
+
 
 function renderCelebrationOrderMenu() {
   const event = celebrationEvents.find(
