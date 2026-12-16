@@ -415,7 +415,7 @@ $("celebrationMemberSelect").addEventListener("change", () => {
   });
 
   $("submitCelebrationMemberButton").textContent =
-    registration ? "更新學生／老師報名" : "送出學生／老師報名";
+    registration ? "更新" : "送出";
 });
 
 
@@ -499,7 +499,7 @@ $("submitCelebrationMemberButton").addEventListener("click", async () => {
 
     message.classList.remove("hidden");
 
-    button.textContent = "更新學生／老師報名";
+    button.textContent = "更新";
 
   } catch (error) {
     console.error("學生／老師報名失敗：", error);
@@ -597,7 +597,7 @@ $("submitCelebrationParentButton").addEventListener("click", async () => {
     message.textContent = "家長報名已成功儲存！";
     message.classList.remove("hidden");
 
-    button.textContent = "更新家長報名";
+    button.textContent = "更新";
 
   } catch (error) {
     console.error("家長報名失敗：", error);
@@ -635,7 +635,7 @@ $("submitCelebrationParentButton").addEventListener("click", async () => {
     registration?.parentCount || 1;
 
   $("submitCelebrationParentButton").textContent =
-    registration ? "更新家長報名" : "送出家長報名";
+    registration ? "更新" : "送出";
 });
 function renderEventOptions() {
   const familySelect = $("familyEvent");
