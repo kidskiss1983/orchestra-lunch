@@ -2914,6 +2914,40 @@ $("adminEvent").addEventListener("change", () => {
   // 更新訂單統計
   renderSummary();
 });$("printButton").addEventListener("click",()=>window.print());$("excelButton").addEventListener("click",exportExcel);$("closeEventButton").addEventListener("click",closeEvent);
+// 慶功宴：列印學生／老師報表
+$("printCelebrationMemberButton").addEventListener("click", () => {
+  if (!$("celebrationReportEvent").value) {
+    alert("請先選擇慶功宴場次。");
+    return;
+  }
+
+  document.body.classList.remove("print-celebration-parent");
+  document.body.classList.add("print-celebration-member");
+
+  window.print();
+});
+
+
+// 慶功宴：列印家長報表
+$("printCelebrationParentButton").addEventListener("click", () => {
+  if (!$("celebrationReportEvent").value) {
+    alert("請先選擇慶功宴場次。");
+    return;
+  }
+
+  document.body.classList.remove("print-celebration-member");
+  document.body.classList.add("print-celebration-parent");
+
+  window.print();
+});
+
+// 慶功宴：列印結束後清除列印模式
+window.addEventListener("afterprint", () => {
+  document.body.classList.remove(
+    "print-celebration-member",
+    "print-celebration-parent"
+  );
+});
 
 $("deleteEventButton").addEventListener(
   "click",
