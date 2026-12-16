@@ -224,4 +224,24 @@
     background: white !important;
     color: black !important;
   }
+  /* 慶功宴報表列印字體與間距 */
+  body.print-celebration-member #celebrationMemberReport,
+  body.print-celebration-parent #celebrationParentReport {
+    font-size: 12px !important;
+    line-height: 1.6 !important;
+  }
+
+  body.print-celebration-member #celebrationMemberReport table,
+  body.print-celebration-parent #celebrationParentReport table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  body.print-celebration-member #celebrationMemberReport th,
+  body.print-celebration-member #celebrationMemberReport td,
+  body.print-celebration-parent #celebrationParentReport th,
+  body.print-celebration-parent #celebrationParentReport td {
+    padding: 6px 8px !important;
+  }
+
 }
