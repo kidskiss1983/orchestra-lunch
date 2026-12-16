@@ -267,10 +267,64 @@
   </button>
 </div>
 
+
 <div id="celebrationMenuMessage" class="notice hidden"></div>
 </details>
 
+<!-- 慶功宴訂單統計與報表 -->
+<details class="celebration-report-details">
+  <summary>
+    <strong>慶功宴訂單統計與報表（點擊展開／收摺）</strong>
+  </summary>
+
+  <div class="subpanel">
+    <h3>慶功宴訂單統計與報表</h3>
+
+    <label for="celebrationReportEvent">
+      選擇慶功宴場次
+    </label>
+    <select id="celebrationReportEvent">
+      <option value="">請選擇慶功宴場次</option>
+    </select>
+
+    <hr>
+
+    <h4>一、學生／老師訂餐統計</h4>
+    <div id="celebrationMemberReport">
+      <p class="helper">請先選擇慶功宴場次。</p>
+    </div>
+
+    <div class="actions print-hide">
+      <button
+        type="button"
+        id="printCelebrationMemberButton"
+        class="button primary"
+      >
+        列印學生／老師 PDF
+      </button>
+    </div>
+
+    <hr>
+
+    <h4>二、家長訂餐統計</h4>
+    <div id="celebrationParentReport">
+      <p class="helper">請先選擇慶功宴場次。</p>
+    </div>
+
+    <div class="actions print-hide">
+      <button
+        type="button"
+        id="printCelebrationParentButton"
+        class="button primary"
+      >
+        列印家長 PDF
+      </button>
+    </div>
+  </div>
+</details>
+
 <div class="subpanel"><h3>一、建立或編輯加練場次</h3>
+
         <input id="editingEventId" type="hidden">
         <div class="form-grid"><div><label for="eventName">場次名稱</label><input id="eventName" placeholder="例如：週六弦樂團加練"></div><div><label for="eventDate">日期</label><input id="eventDate" type="date"></div><div><label for="eventDeadline">訂餐截止時間</label><input id="eventDeadline" type="datetime-local"></div><div><label for="restaurantName">餐廳名稱</label><input id="restaurantName" placeholder="餐廳名稱"></div></div>
         
