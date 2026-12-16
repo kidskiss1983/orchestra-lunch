@@ -1812,10 +1812,14 @@ $("saveCelebrationMenuButton").addEventListener("click", async () => {
 function renderItemEditor(){
   $("menuEditor").innerHTML = draftItems.map((it, i) => `
     <div class="editor-row">
-      <div>
-        <label>餐點名稱</label>
-        <input data-item-name="${i}" value="${safe(it.name)}" placeholder="例如：便當、水餃">
-      </div>
+     <div>
+  <label>餐點名稱</label>
+  <input
+    data-celebration-name="${i}"
+    value="${safe(it.name)}"
+    placeholder="例如：便當、水餃"
+  >
+</div>
 <div>
   <label>餐點分類</label>
   <select data-celebration-category="${i}">
