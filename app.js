@@ -1743,7 +1743,7 @@ $("addCelebrationMenuItemButton").addEventListener("click", () => {
 celebrationDraftItems.push({
   id: crypto.randomUUID(),
   name: "",
-  category: "單品",
+  category: $("celebrationNewItemCategory").value || "單品",
   unit: "份",
   price: 0
 });
