@@ -624,9 +624,11 @@ $("celebrationParentMemberSelect").addEventListener("change", () => {
     input.value = savedItem ? savedItem.qty : 0;
   });
 
-  $("celebrationParentCount").value =
-    registration?.parentCount || 1;
+$("celebrationAdultCount").value =
+  registration?.adultCount ?? 1;
 
+$("celebrationChildCount").value =
+  registration?.childCount ?? 0;
   $("submitCelebrationParentButton").textContent =
     registration ? "更新" : "送出";
 });
