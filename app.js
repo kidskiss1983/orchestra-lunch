@@ -103,7 +103,7 @@ subscribeCollection("celebrationEvents", data => {
   // 監聽慶功宴報名資料
 subscribeCollection("celebrationRegistrations", data => {
   celebrationRegistrations = data;
-
+console.log("慶功宴報名資料：", celebrationRegistrations);
   // 資料載入後，重新整理慶功宴餐點
   if (selectedCelebrationEventId) {
     renderCelebrationOrderMenu();
