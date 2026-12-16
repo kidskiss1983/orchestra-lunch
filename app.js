@@ -1299,14 +1299,14 @@ async function deleteSelectedOrders() {
     ...box.querySelectorAll(".delete-order-checkbox:checked")
   ].map(input => input.value);
 
-  if (!selected.length) {
-    alert("請先勾選要刪除的測試訂單。");
-    return;
-  }
+if (!selected.length) {
+  alert("請先勾選要刪除的訂單。");
+  return;
+}
 
   const confirmed = confirm(
     `確定要刪除選取的 ${selected.length} 筆訂單及其摘要嗎？\n\n` +
-    "此操作無法直接復原，請確認選取的都是測試資料。"
+    "此操作無法直接復原，正式訂單也會一併刪除，請確認訂單內容。"
   );
 
   if (!confirmed) return;
