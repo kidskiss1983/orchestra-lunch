@@ -180,6 +180,16 @@
 
 /* 慶功宴學生／老師與家長獨立列印 */
 @media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+  body.print-celebration-member .celebration-report-details,
+  body.print-celebration-parent .celebration-report-details,
+  body.print-celebration-member .celebration-report-details .subpanel,
+  body.print-celebration-parent .celebration-report-details .subpanel {
+    display: block !important;
+  }
   body.print-celebration-member * ,
   body.print-celebration-parent * {
     visibility: hidden !important;
