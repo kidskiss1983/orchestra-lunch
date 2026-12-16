@@ -292,7 +292,54 @@
     <option value="">請先選擇慶功宴場次</option>
   </select>
 </div>
-<div id="celebrationMenuEditor"></div>
+
+  
+<hr>
+
+<h4>AI 菜單網址辨識</h4>
+
+<p class="helper">
+  貼上餐廳公開菜單網址，由 AI 協助辨識餐點名稱及價格。
+  辨識後可人工修改，再確認匯入慶功宴菜單。
+</p>
+
+<label for="celebrationMenuUrl">餐廳菜單網址</label>
+<input
+  type="url"
+  id="celebrationMenuUrl"
+  placeholder="https://餐廳網站/menu"
+>
+
+<div class="actions">
+  <button
+    type="button"
+    id="recognizeCelebrationMenuUrlButton"
+    class="button secondary"
+  >
+    AI 辨識菜單網址
+  </button>
+</div>
+
+<p id="celebrationMenuUrlStatus" class="notice hidden"></p>
+
+<div id="celebrationMenuUrlResults" class="hidden">
+  <h4>網址辨識結果</h4>
+  <div id="celebrationMenuUrlList"></div>
+
+  <div class="actions">
+    <button
+      type="button"
+      id="applyCelebrationMenuUrlButton"
+      class="button primary"
+    >
+      確認匯入慶功宴菜單
+    </button>
+  </div>
+</div>
+
+<hr>
+
+  <div id="celebrationMenuEditor"></div>
 
 <div class="actions">
   <button
