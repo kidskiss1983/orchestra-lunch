@@ -2071,13 +2071,14 @@ function renderCelebrationOrderMenu() {
   }
 
 const menuHTML = (prefix) => {
-  const categories = [
-    "定食",
-    "丼",
-    "烏龍麵",
-    "單品",
-    "甜點／飲料"
-  ];
+  const categories = Array.isArray(event.categories)
+    ? event.categories
+    : [
+        ...new Set(
+          items.map(item => item.category || "單品")
+        )
+      ];
+
 
   return categories.map(category => {
     const categoryItems = items.filter(item =>
@@ -2214,7 +2215,12 @@ $("saveCelebrationMenuButton").addEventListener("click", async () => {
       Number(input.dataset.celebrationName)
     ].name = input.value.trim();
   });
-
+// 取得餐點分類
+document.querySelectorAll("[data-celebration-category]").forEach(input => {
+  celebrationDraftItems[
+    Number(input.dataset.celebrationCategory)
+  ].category = input.value;
+});
   // 取得計價方式
   document.querySelectorAll("[data-celebration-unit]").forEach(input => {
     celebrationDraftItems[
