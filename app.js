@@ -103,6 +103,11 @@ subscribeCollection("celebrationEvents", data => {
   // 監聽慶功宴報名資料
 subscribeCollection("celebrationRegistrations", data => {
   celebrationRegistrations = data;
+
+  // 資料載入後，重新整理慶功宴餐點
+  if (selectedCelebrationEventId) {
+    renderCelebrationOrderMenu();
+  }
 });
   subscribeCollection("lunchMembers", data=>{
     members=data.sort((a,b)=>(a.name||"").localeCompare(b.name||"","zh-Hant"));
@@ -419,8 +424,6 @@ $("celebrationMemberSelect").addEventListener("change", () => {
 });
 
 
-// 慶功宴：選擇關聯學生
-$("celebrationParentMemberSelect").addEventListener("change", () => {
   
 // 慶功宴：送出或更新學生／老師報名
 $("submitCelebrationMemberButton").addEventListener("click", async () => {
@@ -607,7 +610,39 @@ $("submitCelebrationParentButton").addEventListener("click", async () => {
     button.disabled = false;
   }
 });
+// 慶功宴：選擇關聯學生
+$("celebrationParentMemberSelect").addEventListener("change", () => {
+  const memberId = $("celebrationParentMemberSelect").value;
 
+  renderCelebrationOrderMenu();
+
+  const registration = celebrationRegistrations.find(item =>
+    item.eventId === selectedCelebrationEventId &&
+    item.type === "parent" &&
+    item.memberId === memberId
+  );
+
+  const inputs = document.querySelectorAll("[data-parent-meal]");
+
+  inputs.forEach(input => {
+    const savedItem = registration?.items?.find(
+      item => item.itemId === input.dataset.parentMeal
+    );
+
+    input.value = savedItem ? savedItem.qty : 0;
+  });
+
+  $("celebrationParentName").value =
+    registration?.parentName || "";
+
+  $("celebrationParentCount").value =
+    registration?.parentCount || 1;
+
+  $("submitCelebrationParentButton").textContent =
+    registration ? "更新" : "送出";
+});
+// 慶功宴：選擇關聯學生
+$("celebrationParentMemberSelect").addEventListener("change", () => {
   const memberId = $("celebrationParentMemberSelect").value;
 
   renderCelebrationOrderMenu();
