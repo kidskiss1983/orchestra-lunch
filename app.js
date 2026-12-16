@@ -521,8 +521,8 @@ $("submitCelebrationParentButton").addEventListener("click", async () => {
   const eventId = selectedCelebrationEventId;
   const memberId = $("celebrationParentMemberSelect").value;
   const adultCount = Number($("celebrationAdultCount").value);
-const childCount = Number($("celebrationChildCount").value);
-
+  const childCount = Number($("celebrationChildCount").value);
+  const childCutlery = $("celebrationChildCutlery").value;
   const event = celebrationEvents.find(
     item => item.id === eventId
   );
@@ -581,6 +581,7 @@ const childCount = Number($("celebrationChildCount").value);
         type: "parent",
         adultCount,
         childCount,
+        childCutlery,
         items,
         total,
         createdAt: oldRegistration?.createdAt || serverTimestamp(),
