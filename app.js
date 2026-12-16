@@ -1611,6 +1611,7 @@ function bindCelebrationMealInputs() {
     });
   });
 }
+
 function renderCelebrationOrderMenu() {
   const event = celebrationEvents.find(
     item => item.id === selectedCelebrationEventId
@@ -1625,14 +1626,13 @@ function renderCelebrationOrderMenu() {
         '<p class="empty">請先選擇慶功宴。</p>';
     }
 
-       if (parentBox) {
+    if (parentBox) {
       parentBox.innerHTML =
         '<p class="empty">請先選擇慶功宴。</p>';
     }
 
     renderCelebrationSelectedItems("member");
     renderCelebrationSelectedItems("parent");
-
     return;
   }
 
@@ -1644,14 +1644,13 @@ function renderCelebrationOrderMenu() {
         '<p class="empty">此場次尚未設定菜單。</p>';
     }
 
-        if (parentBox) {
+    if (parentBox) {
       parentBox.innerHTML =
         '<p class="empty">此場次尚未設定菜單。</p>';
     }
 
     renderCelebrationSelectedItems("member");
     renderCelebrationSelectedItems("parent");
-
     return;
   }
 
@@ -1685,7 +1684,42 @@ function renderCelebrationOrderMenu() {
     parentBox.innerHTML =
       '<h4>家長餐點</h4>' + menuHTML("parent");
   }
-    bindCelebrationMealInputs();
+
+  // 恢復學生／老師已儲存的餐點數量
+  const memberId = $("celebrationMemberSelect").value;
+
+  const memberRegistration = celebrationRegistrations.find(item =>
+    item.eventId === selectedCelebrationEventId &&
+    item.type === "member" &&
+    item.memberId === memberId
+  );
+
+  document.querySelectorAll("[data-member-meal]").forEach(input => {
+    const savedItem = memberRegistration?.items?.find(
+      item => item.itemId === input.dataset.memberMeal
+    );
+
+    input.value = savedItem ? savedItem.qty : 0;
+  });
+
+  // 恢復家長已儲存的餐點數量
+  const parentMemberId = $("celebrationParentMemberSelect").value;
+
+  const parentRegistration = celebrationRegistrations.find(item =>
+    item.eventId === selectedCelebrationEventId &&
+    item.type === "parent" &&
+    item.memberId === parentMemberId
+  );
+
+  document.querySelectorAll("[data-parent-meal]").forEach(input => {
+    const savedItem = parentRegistration?.items?.find(
+      item => item.itemId === input.dataset.parentMeal
+    );
+
+    input.value = savedItem ? savedItem.qty : 0;
+  });
+
+  bindCelebrationMealInputs();
 
   renderCelebrationSelectedItems("member");
   renderCelebrationSelectedItems("parent");
