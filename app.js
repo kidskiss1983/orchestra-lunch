@@ -2267,7 +2267,125 @@ function renderCelebrationMenuEditor() {
     }
   );
 }
+// 點擊 AI 辨識慶功宴菜單網址
+$("recognizeCelebrationMenuUrlButton").addEventListener("click", async () => {
+  const button = $("recognizeCelebrationMenuUrlButton");
+  const status = $("celebrationMenuUrlStatus");
+  const menuUrl = $("celebrationMenuUrl").value.trim();
 
+  try {
+    if (!currentUser || currentUser.isAnonymous || !admin) {
+      alert("只有管理員可以使用 AI 菜單辨識。");
+      return;
+    }
+
+    if (!menuUrl) {
+      alert("請先輸入餐廳菜單網址。");
+      return;
+    }
+
+    if (!$("celebrationMenuEvent").value) {
+      alert("請先選擇慶功宴場次。");
+      return;
+    }
+
+    if (!$("menuAiBridge")) {
+      throw new Error("AI 辨識服務尚未載入，請重新整理網頁。");
+    }
+
+    button.disabled = true;
+    status.textContent = "正在送出菜單網址，請稍候……";
+    status.classList.remove("hidden");
+    $("celebrationMenuUrlResults").classList.add("hidden");
+
+    celebrationUrlRecognizedItems = [];
+
+    const idToken = await currentUser.getIdToken();
+
+    const requestId =
+      Date.now().toString() + "-" +
+      Math.random().toString(36).slice(2);
+
+    // 傳送網址至 Apps Script
+    const form = document.createElement("form");
+
+    form.method = "POST";
+    form.action =
+      "https://script.google.com/macros/s/AKfycbxyd3D9X_B25IXQILQ4sRFJXu34mApwwPLf2uM6TlluLGvadu6b3nBCRlTdteq6gsK9gQ/exec";
+    form.target = "menuAiBridge";
+    form.style.display = "none";
+
+    const fields = {
+      idToken,
+      menuUrl,
+      requestId
+    };
+
+    Object.entries(fields).forEach(([name, value]) => {
+      const input = document.createElement("input");
+      input.type = "hidden";
+      input.name = name;
+      input.value = value;
+      form.appendChild(input);
+    });
+
+    document.body.appendChild(form);
+    form.submit();
+    form.remove();
+
+    status.textContent = "AI 正在讀取菜單並辨識，請稍候……";
+
+    // 每 2 秒檢查一次辨識結果，最多等待 3 分鐘
+    let completed = false;
+
+    for (let i = 0; i < 90; i++) {
+      await new Promise(resolve => setTimeout(resolve, 2000));
+
+      const jobSnapshot = await getDoc(
+        doc(db, "menuAiJobs", requestId)
+      );
+
+      if (!jobSnapshot.exists()) {
+        continue;
+      }
+
+      const job = jobSnapshot.data();
+
+      if (job.ownerUid !== currentUser.uid) {
+        throw new Error("辨識結果帳號不符。");
+      }
+
+      if (job.status === "error") {
+        throw new Error(job.message || "菜單網址辨識失敗。");
+      }
+
+      if (job.status === "done") {
+        celebrationUrlRecognizedItems = job.items || [];
+
+        renderCelebrationUrlRecognizedItems();
+
+        $("celebrationMenuUrlResults").classList.remove("hidden");
+
+        status.textContent =
+          `成功辨識 ${celebrationUrlRecognizedItems.length} 個餐點，請確認名稱、分類及價格。`;
+
+        completed = true;
+        break;
+      }
+    }
+
+    if (!completed) {
+      throw new Error("等待辨識結果逾時，請稍後重新嘗試。");
+    }
+
+  } catch (error) {
+    console.error("慶功宴菜單網址辨識失敗：", error);
+    status.textContent = "辨識失敗：" + error.message;
+
+  } finally {
+    button.disabled = false;
+  }
+});
 // ================================
 // 慶功宴：顯示家長與學生共用菜單
 // ================================
