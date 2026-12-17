@@ -2369,6 +2369,7 @@ function renderCelebrationMenuEditor() {
     }
   );
 }
+console.log("已執行到慶功宴網址辨識事件綁定位置");
 // 點擊 AI 辨識慶功宴菜單網址
 $("recognizeCelebrationMenuUrlButton").addEventListener("click", async () => {
   console.log("網址辨識按鈕事件已執行");
