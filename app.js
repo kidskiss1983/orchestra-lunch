@@ -2148,8 +2148,8 @@ $("applyCelebrationMenuUrlButton").addEventListener("click", () => {
   const allowedCategories = Array.isArray(selectedEvent?.categories)
     ? selectedEvent.categories
     : [];
-console.log("目前選取場次：", selectedEvent);
-console.log("目前場次分類：", selectedEvent?.categories);
+  console.log("目前選取場次：", selectedEvent);
+  console.log("目前場次分類：", selectedEvent?.categories);
   if (!allowedCategories.length) {
     alert("目前場次尚未建立餐點分類，無法匯入。");
     return;
@@ -2371,6 +2371,7 @@ function renderCelebrationMenuEditor() {
 }
 // 點擊 AI 辨識慶功宴菜單網址
 $("recognizeCelebrationMenuUrlButton").addEventListener("click", async () => {
+  console.log("網址辨識按鈕事件已執行");
   const button = $("recognizeCelebrationMenuUrlButton");
   const status = $("celebrationMenuUrlStatus");
   const menuUrl = $("celebrationMenuUrl").value.trim();
