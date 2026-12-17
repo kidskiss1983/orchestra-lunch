@@ -2148,8 +2148,8 @@ $("applyCelebrationMenuUrlButton").addEventListener("click", () => {
   const allowedCategories = Array.isArray(selectedEvent?.categories)
     ? selectedEvent.categories
     : [];
-  console.log("目前選取場次：", selectedEvent);
-  console.log("目前場次分類：", selectedEvent?.categories);
+  console.warn("網址辨識場次資料：", selectedEvent);
+  console.warn("網址辨識場次分類：", allowedCategories);
   if (!allowedCategories.length) {
     alert("目前場次尚未建立餐點分類，無法匯入。");
     return;
