@@ -2057,9 +2057,21 @@ function renderCelebrationUrlRecognizedItems() {
     ];
   }
 
-  if (!categories.length) {
-    categories = ["其他"];
-  }
+  // 將 AI 辨識出的分類也納入選單
+const recognizedCategories = celebrationUrlRecognizedItems
+  .map(item => item.category)
+  .filter(Boolean);
+
+categories = [
+  ...new Set([
+    ...categories,
+    ...recognizedCategories
+  ])
+];
+
+if (!categories.length) {
+  categories = ["其他"];
+}
 
   $("celebrationMenuUrlList").innerHTML =
     celebrationUrlRecognizedItems.map((item, i) => `
@@ -2122,7 +2134,87 @@ function renderCelebrationUrlRecognizedItems() {
     };
   });
 }
+// 確認匯入 AI 網址辨識的慶功宴菜單
+$("applyCelebrationMenuUrlButton").addEventListener("click", () => {
+  if (!admin) {
+    alert("只有管理者可以匯入菜單。");
+    return;
+  }
 
+  const eventId = $("celebrationMenuEvent").value;
+
+  if (!eventId) {
+    alert("請先選擇慶功宴場次。");
+    return;
+  }
+
+  if (!celebrationUrlRecognizedItems.length) {
+    alert("目前沒有可匯入的辨識結果。");
+    return;
+  }
+
+  // 取得最後修改的餐點名稱
+  document.querySelectorAll("[data-celebration-url-name]").forEach(input => {
+    celebrationUrlRecognizedItems[
+      Number(input.dataset.celebrationUrlName)
+    ].name = input.value.trim();
+  });
+
+  // 取得最後修改的分類
+  document.querySelectorAll("[data-celebration-url-category]").forEach(input => {
+    celebrationUrlRecognizedItems[
+      Number(input.dataset.celebrationUrlCategory)
+    ].category = input.value;
+  });
+
+  // 取得最後修改的價格
+  document.querySelectorAll("[data-celebration-url-price]").forEach(input => {
+    celebrationUrlRecognizedItems[
+      Number(input.dataset.celebrationUrlPrice)
+    ].price = Number(input.value || 0);
+  });
+
+  const invalid = celebrationUrlRecognizedItems.some(item =>
+    !item.name ||
+    !Number.isFinite(Number(item.price)) ||
+    Number(item.price) <= 0
+  );
+
+  if (invalid) {
+    alert("請確認每道餐點都有名稱，且價格必須大於 0。");
+    return;
+  }
+
+  if (!confirm(
+    `確定將 ${celebrationUrlRecognizedItems.length} 道餐點追加到目前慶功宴菜單嗎？\n\n原有餐點不會被刪除。`
+  )) {
+    return;
+  }
+
+  const newItems = celebrationUrlRecognizedItems.map(item => ({
+    id: crypto.randomUUID(),
+    name: item.name,
+    category: item.category || "其他",
+    unit: "份",
+    price: Number(item.price)
+  }));
+
+  celebrationDraftItems = [
+    ...celebrationDraftItems,
+    ...newItems
+  ];
+
+  renderCelebrationMenuEditor();
+
+  $("celebrationMenuUrlResults").classList.add("hidden");
+
+  $("celebrationMenuUrlStatus").textContent =
+    `已追加 ${newItems.length} 道餐點至編輯清單，請按「儲存慶功宴菜單」完成儲存。`;
+
+  celebrationUrlRecognizedItems = [];
+
+  alert("餐點已追加至編輯清單，尚未寫入資料庫。");
+});
 
 // 顯示慶功宴菜單
 // ================================
