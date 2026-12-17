@@ -2057,18 +2057,6 @@ function renderCelebrationUrlRecognizedItems() {
     ];
   }
 
-  // 將 AI 辨識出的分類也納入選單
-const recognizedCategories = celebrationUrlRecognizedItems
-  .map(item => item.category)
-  .filter(Boolean);
-
-categories = [
-  ...new Set([
-    ...categories,
-    ...recognizedCategories
-  ])
-];
-
 if (!categories.length) {
   categories = ["其他"];
 }
@@ -2407,11 +2395,22 @@ $("recognizeCelebrationMenuUrlButton").addEventListener("click", async () => {
     form.target = "menuAiBridge";
     form.style.display = "none";
 
-    const fields = {
-      idToken,
-      menuUrl,
-      requestId
-    };
+   
+const selectedEvent = celebrationEvents.find(
+  event => event.id === $("celebrationMenuEvent").value
+);
+
+const allowedCategories = Array.isArray(selectedEvent?.categories)
+  ? selectedEvent.categories
+  : [];
+
+const fields = {
+  idToken,
+  menuUrl,
+  requestId,
+  allowedCategories: JSON.stringify(allowedCategories)
+};
+
 
     Object.entries(fields).forEach(([name, value]) => {
       const input = document.createElement("input");
