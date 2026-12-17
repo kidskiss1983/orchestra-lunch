@@ -2141,6 +2141,19 @@ $("applyCelebrationMenuUrlButton").addEventListener("click", () => {
     return;
   }
 
+    const selectedEvent = celebrationEvents.find(
+    event => event.id === eventId
+  );
+
+  const allowedCategories = Array.isArray(selectedEvent?.categories)
+    ? selectedEvent.categories
+    : [];
+
+  if (!allowedCategories.length) {
+    alert("目前場次尚未建立餐點分類，無法匯入。");
+    return;
+  }
+  
   // 取得最後修改的餐點名稱
   document.querySelectorAll("[data-celebration-url-name]").forEach(input => {
     celebrationUrlRecognizedItems[
@@ -2162,6 +2175,14 @@ $("applyCelebrationMenuUrlButton").addEventListener("click", () => {
     ].price = Number(input.value || 0);
   });
 
+    const invalidCategory = celebrationUrlRecognizedItems.some(item =>
+    !allowedCategories.includes(item.category)
+  );
+
+  if (invalidCategory) {
+    alert("辨識結果包含目前場次尚未建立的分類，請重新確認餐點分類。");
+    return;
+  }
   const invalid = celebrationUrlRecognizedItems.some(item =>
     !item.name ||
     !Number.isFinite(Number(item.price)) ||
