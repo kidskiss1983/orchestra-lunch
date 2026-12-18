@@ -3659,7 +3659,7 @@ $("recognizeMenuButton").addEventListener("click", async () => {
     // 每 2 秒查詢一次 Firestore，最多等待 3 分鐘
     let completed = false;
 
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < 450; i++) {
       await new Promise(resolve => setTimeout(resolve, 2000));
 
       const jobRef = doc(db, "menuAiJobs", requestId);
