@@ -2769,7 +2769,25 @@ const menuHTML = (prefix) => {
     parentBox.innerHTML =
       '<h4>家長餐點</h4>' + menuHTML("parent");
   }
+  // 家長與學生／老師切換餐點分類
+  ["member", "parent"].forEach(prefix => {
+    const select = $(`${prefix}CategorySelect`);
+    if (!select) return;
 
+    select.addEventListener("change", () => {
+      const selectedCategory = select.value;
+
+      document
+        .querySelectorAll(`[data-category-group="${prefix}"]`)
+        .forEach(group => {
+          group.style.display =
+            group.dataset.category === selectedCategory
+              ? ""
+              : "none";
+        });
+    });
+  });
+  
   bindCelebrationMealInputs();
 
   renderCelebrationSelectedItems("member");
