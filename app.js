@@ -2320,7 +2320,74 @@ function renderCelebrationMenuEditor() {
 
       </div>
     `).join("");
+  // ================================
+  // 清空本場次菜單
+  // ================================
+  const clearButton = document.createElement("button");
 
+  clearButton.type = "button";
+  clearButton.className = "button danger";
+  clearButton.textContent = "清空本場次菜單";
+
+  $("celebrationMenuEditor").prepend(clearButton);
+
+  clearButton.addEventListener("click", async () => {
+    if (!admin) {
+      alert("只有管理者可以清空菜單。");
+      return;
+    }
+
+    const currentEventId = $("celebrationMenuEvent").value;
+
+    if (!currentEventId) {
+      alert("請先選擇慶功宴場次。");
+      return;
+    }
+
+    if (!confirm(
+      "確定要清空目前場次的所有餐點嗎？\n\n保留分類、場次及報名資料，但不會刪除既有訂單紀錄。"
+    )) {
+      return;
+    }
+
+    try {
+      clearButton.disabled = true;
+
+      await updateDoc(
+        doc(db, "celebrationEvents", currentEventId),
+        {
+          items: [],
+          updatedAt: serverTimestamp()
+        }
+      );
+
+      // 清空本機菜單草稿
+      celebrationDraftItems = [];
+
+      // 更新本機場次資料
+      const currentEvent = celebrationEvents.find(
+        item => item.id === currentEventId
+      );
+
+      if (currentEvent) {
+        currentEvent.items = [];
+      }
+
+      // 重新顯示菜單管理畫面
+      renderCelebrationMenuEditor();
+      renderCelebrationOrderMenu();
+
+      alert("本場次菜單已清空！原有分類及報名資料均已保留。");
+
+    } catch (error) {
+      console.error("清空慶功宴菜單失敗：", error);
+      alert("清空失敗：" + error.message);
+
+    } finally {
+      clearButton.disabled = false;
+    }
+  });
+  
   // 餐點名稱
   document.querySelectorAll("[data-celebration-name]").forEach(el =>
     el.onchange = () => {
