@@ -2450,10 +2450,10 @@ const fields = {
 
     status.textContent = "AI 正在讀取菜單並辨識，請稍候……";
 
-    // 每 2 秒檢查一次辨識結果，最多等待 3 分鐘
-    let completed = false;
+// 每 5 秒檢查一次辨識結果，最多等待 30 分鐘
+let completed = false;
 
-    for (let i = 0; i < 120; i++) {
+for (let i = 0; i < 360; i++) {
   await new Promise(resolve => setTimeout(resolve, 5000));
       
       const jobSnapshot = await getDoc(
