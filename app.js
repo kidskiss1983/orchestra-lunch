@@ -2702,41 +2702,62 @@ const menuHTML = (prefix) => {
         )
       ];
 
+  const validCategories = categories.filter(category =>
+    items.some(item => (item.category || "單品") === category)
+  );
 
-  return categories.map(category => {
-    const categoryItems = items.filter(item =>
-      (item.category || "單品") === category
-    );
+  const categoryOptions = validCategories.map(category => `
+    <option value="${safe(category)}">${safe(category)}</option>
+  `).join("");
 
-    if (!categoryItems.length) return "";
+  return `
+    <div class="celebration-category-selector">
+      <label for="${prefix}CategorySelect">選擇餐點分類</label>
+      <select id="${prefix}CategorySelect">
+        ${categoryOptions}
+      </select>
+    </div>
 
-    return `
-      <h4 class="celebration-menu-category">
-        ${category}
-      </h4>
+    ${validCategories.map((category, index) => {
+      const categoryItems = items.filter(item =>
+        (item.category || "單品") === category
+      );
 
-      ${categoryItems.map(item => `
-        <div class="editor-row">
-          <div>
-            <strong>${safe(item.name)}</strong>
-            <div class="menu-price">
-              ${Number(item.price)} 元／${safe(item.unit || "份")}
+      return `
+        <section
+          class="celebration-category-group"
+          data-category-group="${prefix}"
+          data-category="${safe(category)}"
+          style="${index === 0 ? "" : "display:none;"}"
+        >
+          <h4 class="celebration-menu-category">
+            ${safe(category)}
+          </h4>
+
+          ${categoryItems.map(item => `
+            <div class="editor-row">
+              <div>
+                <strong>${safe(item.name)}</strong>
+                <div class="menu-price">
+                  ${Number(item.price)} 元／${safe(item.unit || "份")}
+                </div>
+              </div>
+
+              <div>
+                <label>數量</label>
+                <input
+                  type="number"
+                  min="0"
+                  value="0"
+                  data-${prefix}-meal="${safe(item.id)}"
+                >
+              </div>
             </div>
-          </div>
-
-          <div>
-            <label>數量</label>
-            <input
-              type="number"
-              min="0"
-              value="0"
-              data-${prefix}-meal="${safe(item.id)}"
-            >
-          </div>
-        </div>
-      `).join("")}
-    `;
-  }).join("");
+          `).join("")}
+        </section>
+      `;
+    }).join("")}
+  `;
 };
 
   if (memberBox) {
