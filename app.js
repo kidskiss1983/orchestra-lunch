@@ -2730,30 +2730,36 @@ const menuHTML = (prefix) => {
           data-category="${safe(category)}"
           style="${index === 0 ? "" : "display:none;"}"
         >
-          <h4 class="celebration-menu-category">
-            ${safe(category)}
-          </h4>
+          <details
+            class="celebration-menu-details"
+            ${index === 0 ? "open" : ""}
+          >
+            <summary class="celebration-menu-category">
+              ${safe(category)}
+              （${categoryItems.length} 道餐點）
+            </summary>
 
-          ${categoryItems.map(item => `
-            <div class="editor-row">
-              <div>
-                <strong>${safe(item.name)}</strong>
-                <div class="menu-price">
-                  ${Number(item.price)} 元／${safe(item.unit || "份")}
+            ${categoryItems.map(item => `
+              <div class="editor-row">
+                <div>
+                  <strong>${safe(item.name)}</strong>
+                  <div class="menu-price">
+                    ${Number(item.price)} 元／${safe(item.unit || "份")}
+                  </div>
+                </div>
+
+                <div>
+                  <label>數量</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value="0"
+                    data-${prefix}-meal="${safe(item.id)}"
+                  >
                 </div>
               </div>
-
-              <div>
-                <label>數量</label>
-                <input
-                  type="number"
-                  min="0"
-                  value="0"
-                  data-${prefix}-meal="${safe(item.id)}"
-                >
-              </div>
-            </div>
-          `).join("")}
+            `).join("")}
+          </details>
         </section>
       `;
     }).join("")}
