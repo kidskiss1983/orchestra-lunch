@@ -2453,9 +2453,9 @@ const fields = {
     // 每 2 秒檢查一次辨識結果，最多等待 3 分鐘
     let completed = false;
 
-    for (let i = 0; i < 90; i++) {
-      await new Promise(resolve => setTimeout(resolve, 2000));
-
+    for (let i = 0; i < 120; i++) {
+  await new Promise(resolve => setTimeout(resolve, 5000));
+      
       const jobSnapshot = await getDoc(
         doc(db, "menuAiJobs", requestId)
       );
