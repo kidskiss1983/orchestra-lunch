@@ -4141,13 +4141,12 @@ $("printCelebrationMemberButton").addEventListener("click", () => {
   document.body.classList.remove("print-celebration-parent");
 document.body.classList.add("print-celebration-member");
 
-// 列印前自動展開慶功宴報表
-const reportDetails =
-  document.querySelector(".celebration-report-details");
-
-if (reportDetails) {
-  reportDetails.open = true;
-}
+// 列印前展開所有慶功宴報表收摺區塊
+document
+  .querySelectorAll(".celebration-report-details")
+  .forEach(details => {
+    details.open = true;
+  });
 
 window.print();
 });
@@ -4163,13 +4162,12 @@ $("printCelebrationParentButton").addEventListener("click", () => {
 document.body.classList.remove("print-celebration-member");
 document.body.classList.add("print-celebration-parent");
 
-// 列印前自動展開慶功宴報表
-const reportDetails =
-  document.querySelector(".celebration-report-details");
-
-if (reportDetails) {
-  reportDetails.open = true;
-}
+// 列印前展開所有慶功宴報表收摺區塊
+document
+  .querySelectorAll(".celebration-report-details")
+  .forEach(details => {
+    details.open = true;
+  });
 
 window.print();
 });
