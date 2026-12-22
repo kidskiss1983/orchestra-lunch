@@ -580,6 +580,7 @@ function renderMemberList(list) {
 
   memberBox.innerHTML = `
     <h4>學生／老師報名明細</h4>
+    
     <p>學生：${students.length} 人，已報名 ${students.length - unregisteredStudents.length} 人，未報名 ${unregisteredStudents.length} 人</p>
     <p>老師：${teachers.length} 人，已報名 ${teachers.length - unregisteredTeachers.length} 人，未報名 ${unregisteredTeachers.length} 人</p>
 
@@ -674,6 +675,55 @@ function renderMemberList(list) {
 
     <p><strong>家長訂餐總金額：$${parentStats.total.toLocaleString("zh-TW")}</strong></p>
   `;
+  // 批次刪除：全選及已選筆數
+  const selectAllCheckbox =
+    $("selectAllCelebrationRegistrations");
+
+
+const deleteCheckboxes = [
+...memberBox.querySelectorAll(
+".celebration-delete-checkbox"
+)
+];
+
+const selectedCount =
+$("selectedCelebrationRegistrationCount");
+
+function updateSelectedRegistrationCount() {
+const checkedCount = deleteCheckboxes.filter(
+checkbox => checkbox.checked
+).length;
+
+selectedCount.textContent = 已選 ${checkedCount} 筆;
+
+if (selectAllCheckbox) {
+selectAllCheckbox.checked =
+deleteCheckboxes.length > 0 &&
+checkedCount === deleteCheckboxes.length;
+
+selectAllCheckbox.indeterminate =
+checkedCount > 0 &&
+checkedCount < deleteCheckboxes.length;
+}
+}
+
+deleteCheckboxes.forEach(checkbox => {
+checkbox.addEventListener("change", () => {
+updateSelectedRegistrationCount();
+});
+});
+
+if (selectAllCheckbox) {
+selectAllCheckbox.addEventListener("change", () => {
+deleteCheckboxes.forEach(checkbox => {
+checkbox.checked = selectAllCheckbox.checked;
+});
+
+updateSelectedRegistrationCount();
+});
+}
+
+updateSelectedRegistrationCount();
 }
 // 慶功宴報表：切換場次
 $("celebrationReportEvent").addEventListener("change", () => {
