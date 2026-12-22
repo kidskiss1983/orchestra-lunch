@@ -527,25 +527,38 @@ function renderCelebrationReports() {
     };
   }
 
-  function renderMemberList(list) {
-    return list.map(member => {
-      const registration = memberRegistrationMap.get(member.id);
+  
+function renderMemberList(list) {
+  return list.map(member => {
+    const registration = memberRegistrationMap.get(member.id);
 
-      return `
-        <tr>
-          <td>${safe(member.name)}</td>
-          <td>${registration ? "已報名" : "尚未報名"}</td>
-          <td>${registration
-            ? (registration.items || []).map(item =>
-                `${safe(item.name)} × ${Number(item.qty || 0)}`
-              ).join("、")
-            : "—"
-          }</td>
-          <td>$${Number(registration?.total || 0).toLocaleString("zh-TW")}</td>
-        </tr>
-      `;
-    }).join("");
-  }
+    return `
+      <tr>
+        <td>
+          ${registration && admin
+            ? `<input
+                type="checkbox"
+                class="celebration-delete-checkbox"
+                data-registration-id="${safe(registration.id)}"
+                aria-label="選取${safe(member.name)}的報名資料"
+              >`
+            : ""
+          }
+        </td>
+        <td>${safe(member.name)}</td>
+        <td>${registration ? "已報名" : "尚未報名"}</td>
+        <td>${registration
+          ? (registration.items || []).map(item =>
+              `${safe(item.name)} × ${Number(item.qty || 0)}`
+            ).join("、")
+          : "—"
+        }</td>
+        <td>$${Number(registration?.total || 0).toLocaleString("zh-TW")}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
 
   const memberStats = renderItemStatistics(memberRegistrations);
   const parentStats = renderItemStatistics(parentRegistrations);
@@ -574,6 +587,7 @@ function renderCelebrationReports() {
       <table>
         <thead>
           <tr>
+            <th>選取</th>
             <th>姓名</th>
             <th>報名狀態</th>
             <th>訂購餐點</th>
