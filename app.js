@@ -710,17 +710,6 @@ function renderMemberList(list) {
     <p><strong>家長訂餐總金額：$${parentStats.total.toLocaleString("zh-TW")}</strong></p>
 </details>
   `;
-  // 批次刪除：全選及已選筆數
-  const selectAllCheckbox =
-    $("selectAllCelebrationRegistrations");
-
-
-const deleteCheckboxes = [
-...memberBox.querySelectorAll(
-".celebration-delete-checkbox"
-)
-];
-
 
 // 批次刪除：全選及已選筆數
 const selectAllCheckbox =
