@@ -193,11 +193,6 @@
 
 
   /* 學生／老師報表 */
-body.print-celebration-member #adminView,
-body.print-celebration-member #adminView * {
-  display: none !important;
-}
-
 body.print-celebration-member #celebrationMemberReport {
   display: block !important;
 }
@@ -212,11 +207,6 @@ body.print-celebration-member #celebrationMemberReport {
 }
 
   /* 家長報表 */
-  body.print-celebration-parent #adminView,
-body.print-celebration-parent #adminView * {
-  display: none !important;
-}
-
 body.print-celebration-parent #celebrationParentReport {
   display: block !important;
 }
