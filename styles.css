@@ -180,27 +180,27 @@
 
 /* 慶功宴學生／老師與家長獨立列印 */
 @media print {
-  @page {
-    size: A4 portrait;
-    margin: 10mm 12mm 15mm 12mm;
-  }
+ @page {
+  size: A4 portrait;
+  margin: 10mm 12mm 12mm 12mm;
+}
   body.print-celebration-member .celebration-report-details,
   body.print-celebration-parent .celebration-report-details,
   body.print-celebration-member .celebration-report-details .subpanel,
   body.print-celebration-parent .celebration-report-details .subpanel {
     display: block !important;
   }
-  body.print-celebration-member * ,
-  body.print-celebration-parent * {
-    visibility: hidden !important;
-  }
+
 
   /* 學生／老師報表 */
-  body.print-celebration-member #celebrationMemberReport,
-  body.print-celebration-member #celebrationMemberReport * {
-    visibility: visible !important;
-  }
+body.print-celebration-member #adminView,
+body.print-celebration-member #adminView * {
+  display: none !important;
+}
 
+body.print-celebration-member #celebrationMemberReport {
+  display: block !important;
+}
 body.print-celebration-member #celebrationMemberReport {
   position: static !important;
   width: 100% !important;
@@ -212,10 +212,14 @@ body.print-celebration-member #celebrationMemberReport {
 }
 
   /* 家長報表 */
-  body.print-celebration-parent #celebrationParentReport,
-  body.print-celebration-parent #celebrationParentReport * {
-    visibility: visible !important;
-  }
+  body.print-celebration-parent #adminView,
+body.print-celebration-parent #adminView * {
+  display: none !important;
+}
+
+body.print-celebration-parent #celebrationParentReport {
+  display: block !important;
+}
 
   body.print-celebration-parent #celebrationParentReport {
   position: static !important;
@@ -373,17 +377,6 @@ body.print-celebration-member #celebrationMemberReport {
   /* 隱藏管理員批次刪除工具 */
   .celebration-delete-toolbar {
     display: none !important;
-  }
-
-  /* 餐點統計從新的一頁開始 */
-  #celebrationMemberReport > details:nth-of-type(2) {
-    break-before: page !important;
-    page-break-before: always !important;
-  }
-
-  #celebrationParentReport > details:nth-of-type(2) {
-    break-before: page !important;
-    page-break-before: always !important;
   }
 }
 /* 慶功宴列印表格：欄寬依文字內容自動調整 */
