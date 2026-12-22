@@ -283,3 +283,62 @@
 .celebration-report-details .table-wrap {
   overflow-x: auto;
 }
+
+/* 慶功宴餐點數量增減控制 */
+.celebration-quantity-control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.celebration-quantity-control button {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  padding: 0;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: #f5f5f5;
+  color: #333;
+  font-size: 20px;
+  font-weight: bold;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.celebration-quantity-control input[type="number"] {
+  width: 60px;
+  min-width: 60px;
+  height: 38px;
+  box-sizing: border-box;
+  text-align: center;
+  font-size: 16px;
+  padding: 4px;
+}
+
+.celebration-quantity-control button:active {
+  background: #ddd;
+  transform: scale(0.96);
+}
+
+/* 手機版數量按鈕 */
+@media (max-width: 600px) {
+  .celebration-quantity-control {
+    gap: 10px;
+  }
+
+  .celebration-quantity-control button {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    font-size: 22px;
+  }
+
+  .celebration-quantity-control input[type="number"] {
+    width: 64px;
+    min-width: 64px;
+    height: 44px;
+    font-size: 18px;
+  }
+}
