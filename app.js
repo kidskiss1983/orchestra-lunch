@@ -819,6 +819,7 @@ if (deleteSelectedButton && admin) {
 }
 
 updateSelectedRegistrationCount();
+}  
 // 慶功宴報表：切換場次
 $("celebrationReportEvent").addEventListener("change", () => {
   renderCelebrationReports();
