@@ -204,7 +204,7 @@
   body.print-celebration-member #celebrationMemberReport {
     position: absolute !important;
     left: 0 !important;
-    top: 0 !important;
+    top: 3cm !important;
     width: 100% !important;
     background: white !important;
     color: black !important;
@@ -219,7 +219,7 @@
   body.print-celebration-parent #celebrationParentReport {
     position: absolute !important;
     left: 0 !important;
-    top: 0 !important;
+    top: 3cm !important;
     width: 100% !important;
     background: white !important;
     color: black !important;
