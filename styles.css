@@ -375,22 +375,10 @@ body.print-celebration-member #celebrationMemberReport {
     display: none !important;
   }
 
-  /* 報名明細印完後換頁 */
-  #celebrationMemberReport > details:first-of-type {
-    break-after: page !important;
-    page-break-after: always !important;
-  }
-
   /* 餐點統計從新的一頁開始 */
   #celebrationMemberReport > details:nth-of-type(2) {
     break-before: page !important;
     page-break-before: always !important;
-  }
-
-  /* 家長報名明細與餐點統計也分頁 */
-  #celebrationParentReport > details:first-of-type {
-    break-after: page !important;
-    page-break-after: always !important;
   }
 
   #celebrationParentReport > details:nth-of-type(2) {
