@@ -359,3 +359,40 @@
     overflow: visible !important;
   }
 }
+/* 慶功宴 PDF：報名明細與餐點統計分頁 */
+@media print {
+
+  /* 隱藏學生／老師報名明細的選取欄 */
+  #celebrationMemberReport > details:first-of-type th:first-child,
+  #celebrationMemberReport > details:first-of-type td:first-child {
+    display: none !important;
+  }
+
+  /* 隱藏管理員批次刪除工具 */
+  .celebration-delete-toolbar {
+    display: none !important;
+  }
+
+  /* 報名明細印完後換頁 */
+  #celebrationMemberReport > details:first-of-type {
+    break-after: page !important;
+    page-break-after: always !important;
+  }
+
+  /* 餐點統計從新的一頁開始 */
+  #celebrationMemberReport > details:nth-of-type(2) {
+    break-before: page !important;
+    page-break-before: always !important;
+  }
+
+  /* 家長報名明細與餐點統計也分頁 */
+  #celebrationParentReport > details:first-of-type {
+    break-after: page !important;
+    page-break-after: always !important;
+  }
+
+  #celebrationParentReport > details:nth-of-type(2) {
+    break-before: page !important;
+    page-break-before: always !important;
+  }
+}
