@@ -4235,8 +4235,27 @@ document
 window.print();
 });
 
-// 慶功宴：列印結束後清除列印模式
+// 慶功宴：記錄列印前所有區塊的展開／收合狀態
+let celebrationDetailsOpenState = [];
+
+window.addEventListener("beforeprint", () => {
+  celebrationDetailsOpenState = [
+    ...document.querySelectorAll("details")
+  ].map(details => ({
+    element: details,
+    open: details.open
+  }));
+});
+
+// 慶功宴：列印結束後恢復原狀
 window.addEventListener("afterprint", () => {
+
+  celebrationDetailsOpenState.forEach(item => {
+    item.element.open = item.open;
+  });
+
+  celebrationDetailsOpenState = [];
+
   document.body.classList.remove(
     "print-celebration-member",
     "print-celebration-parent"
