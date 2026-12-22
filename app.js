@@ -579,12 +579,16 @@ function renderMemberList(list) {
   );
 
   memberBox.innerHTML = `
-    <h4>學生／老師報名明細</h4>
-    
-    <p>學生：${students.length} 人，已報名 ${students.length - unregisteredStudents.length} 人，未報名 ${unregisteredStudents.length} 人</p>
-    <p>老師：${teachers.length} 人，已報名 ${teachers.length - unregisteredTeachers.length} 人，未報名 ${unregisteredTeachers.length} 人</p>
+<details class="celebration-report-details">
+  <summary>
+    學生／老師報名明細
+    （學生 ${students.length} 人、老師 ${teachers.length} 人）
+  </summary>
 
-    <div class="table-wrap">
+  <p>學生：${students.length} 人，已報名 ${students.length - unregisteredStudents.length} 人，未報名 ${unregisteredStudents.length} 人</p>
+  <p>老師：${teachers.length} 人，已報名 ${teachers.length - unregisteredTeachers.length} 人，未報名 ${unregisteredTeachers.length} 人</p>
+
+  <div class="table-wrap">
       <table>
         <thead>
           <tr>
@@ -600,9 +604,11 @@ function renderMemberList(list) {
         </tbody>
       </table>
     </div>
+</details>
 
-    <h4>學生／老師餐點統計</h4>
-    <div class="table-wrap">
+<details class="celebration-report-details">
+  <summary>學生／老師餐點統計</summary>
+  <div class="table-wrap">
       <table>
         <thead>
           <tr>
@@ -614,17 +620,20 @@ function renderMemberList(list) {
         </thead>
         <tbody>${memberStats.rows}</tbody>
       </table>
-    </div>
+        </div>
 
     <p><strong>學生／老師訂餐總金額：$${memberStats.total.toLocaleString("zh-TW")}</strong></p>
+</details>
   `;
 
   parentBox.innerHTML = `
-    <h4>家長報名統計</h4>
-    <p>已填寫家長報名：${registeredParentCount} 筆</p>
-    <p>尚未填寫家長報名：${unregisteredParents.length} 筆（請確認是否有家長出席）</p>
+<details class="celebration-report-details">
+  <summary>家長報名明細（已報名 ${registeredParentCount} 筆）</summary>
 
-    <div class="table-wrap">
+  <p>已填寫家長報名：${registeredParentCount} 筆</p>
+  <p>尚未填寫家長報名：${unregisteredParents.length} 筆（請確認是否有家長出席）</p>
+
+  <div class="table-wrap">
       <table>
         <thead>
           <tr>
@@ -655,11 +664,13 @@ function renderMemberList(list) {
             `;
           }).join("")}
         </tbody>
-      </table>
+            </table>
     </div>
+</details>
 
-    <h4>家長餐點統計</h4>
-    <div class="table-wrap">
+  <details class="celebration-report-details">
+  <summary>家長餐點統計</summary>
+  <div class="table-wrap">
       <table>
         <thead>
           <tr>
@@ -671,9 +682,10 @@ function renderMemberList(list) {
         </thead>
         <tbody>${parentStats.rows}</tbody>
       </table>
-    </div>
+        </div>
 
     <p><strong>家長訂餐總金額：$${parentStats.total.toLocaleString("zh-TW")}</strong></p>
+</details>
   `;
   // 批次刪除：全選及已選筆數
   const selectAllCheckbox =
