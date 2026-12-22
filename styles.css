@@ -412,3 +412,19 @@
     overflow-wrap: break-word;
   }
 }
+/* 修正慶功宴報表跨頁時的上方留白 */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm 12mm 15mm 12mm;
+  }
+
+  body.print-celebration-member #celebrationMemberReport,
+  body.print-celebration-parent #celebrationParentReport {
+    position: static !important;
+    left: auto !important;
+    top: auto !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+}
