@@ -245,3 +245,41 @@
   }
 
 }
+/* 慶功宴管理報表收摺 */
+.celebration-report-details {
+  margin: 12px 0;
+  border: 1px solid var(--border-color, #ddd);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.celebration-report-details summary {
+  padding: 12px 14px;
+  background: var(--surface, #f5f5f5);
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+
+.celebration-report-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.celebration-report-details summary::after {
+  content: "＋";
+  float: right;
+  font-weight: bold;
+}
+
+.celebration-report-details[open] summary::after {
+  content: "－";
+}
+
+.celebration-report-details > p,
+.celebration-report-details > .table-wrap {
+  margin: 12px;
+}
+
+.celebration-report-details .table-wrap {
+  overflow-x: auto;
+}
