@@ -104,6 +104,8 @@ subscribeCollection("celebrationEvents", data => {
   // 監聽慶功宴報名資料
 subscribeCollection("celebrationRegistrations", data => {
   celebrationRegistrations = data;
+  renderCelebrationPublicMemberOrders();
+  
   renderCelebrationReports();
   console.log("慶功宴報名資料：", celebrationRegistrations);
 
@@ -2878,6 +2880,65 @@ function renderCelebrationSelectedItems(prefix) {
     <hr>
     <strong>總計：${total} 元</strong>
   `;
+}
+
+// 慶功宴：公開顯示學生／老師點餐總覽
+function renderCelebrationPublicMemberOrders() {
+  const box = $("celebrationPublicMemberOrders");
+
+  if (!box) return;
+
+  const eventId = selectedCelebrationEventId;
+
+  if (!eventId) {
+    box.innerHTML =
+      '<p class="empty">請先選擇慶功宴場次。</p>';
+    return;
+  }
+
+  const registrations = celebrationRegistrations
+    .filter(item =>
+      item.eventId === eventId &&
+      item.type === "member"
+    )
+    .sort((a, b) =>
+      (a.memberName || "").localeCompare(
+        b.memberName || "",
+        "zh-Hant"
+      )
+    );
+
+  if (!registrations.length) {
+    box.innerHTML =
+      '<p class="empty">目前尚無學生／老師點餐紀錄。</p>';
+    return;
+  }
+
+  box.innerHTML = registrations.map(registration => {
+    const items = (registration.items || [])
+      .filter(item => Number(item.qty || 0) > 0);
+
+    return `
+      <div class="subpanel">
+        <strong>${safe(registration.memberName || "未命名")}</strong>
+        ${
+          items.length
+            ? `
+              <ul>
+                ${items.map(item => `
+                  <li>
+                    ${safe(item.name)} ×
+                    ${Number(item.qty)}
+                    ${safe(item.unit || "份")}
+                  </li>
+                `).join("")}
+              </ul>
+            `
+            : '<p class="empty">尚未選擇餐點。</p>'
+        }
+      </div>
+    `;
+  }).join("");
 }
 // 慶功宴：監聽餐點數量及增減按鈕
 function bindCelebrationMealInputs() {
