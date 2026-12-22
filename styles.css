@@ -342,3 +342,20 @@
     font-size: 18px;
   }
 }
+
+/* 慶功宴報表：列印 PDF 時自動展開所有收摺區塊 */
+@media print {
+  .celebration-report-details {
+    display: block !important;
+    overflow: visible !important;
+  }
+
+  .celebration-report-details:not([open]) > :not(summary) {
+    display: block !important;
+  }
+
+  .celebration-report-details > .table-wrap {
+    display: block !important;
+    overflow: visible !important;
+  }
+}
