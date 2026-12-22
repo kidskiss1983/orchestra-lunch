@@ -710,6 +710,63 @@ checkedCount < deleteCheckboxes.length;
 deleteCheckboxes.forEach(checkbox => {
 checkbox.addEventListener("change", () => {
 updateSelectedRegistrationCount();
+  
+  // 批次刪除：管理員刪除選取的學生／老師報名
+  const deleteSelectedButton =
+    $("deleteSelectedCelebrationRegistrationsButton");
+
+  if (deleteSelectedButton && admin) {
+    deleteSelectedButton.addEventListener("click", async () => {
+      const selectedIds = deleteCheckboxes
+        .filter(checkbox => checkbox.checked)
+        .map(checkbox => checkbox.dataset.registrationId);
+
+      if (!selectedIds.length) {
+        alert("請先勾選要刪除的報名資料。");
+        return;
+      }
+
+      const targets = celebrationRegistrations.filter(item =>
+        selectedIds.includes(item.id) &&
+        item.eventId === eventId &&
+        item.type === "member"
+      );
+
+      if (targets.length !== selectedIds.length) {
+        alert("部分報名資料已不存在或不屬於目前場次，請重新整理報表。");
+        renderCelebrationReports();
+        return;
+      }
+
+      if (!confirm(
+        `確定要刪除目前選取的 ${targets.length} 筆學生／老師報名資料嗎？\n\n刪除後無法復原。`
+      )) {
+        return;
+      }
+
+      deleteSelectedButton.disabled = true;
+
+      try {
+        await Promise.all(
+          targets.map(registration =>
+            deleteDoc(
+              doc(db, "celebrationRegistrations", registration.id)
+            )
+          )
+        );
+
+        alert(`已成功刪除 ${targets.length} 筆報名資料。`);
+
+      } catch (error) {
+        console.error("批次刪除報名失敗：", error);
+        alert("批次刪除失敗：" + error.message);
+
+      } finally {
+        deleteSelectedButton.disabled = false;
+      }
+    });
+  }
+
 });
 });
 
