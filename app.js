@@ -2846,7 +2846,26 @@ function renderCelebrationOrderMenu() {
 
   const memberBox = $("celebrationMemberMenu");
   const parentBox = $("celebrationParentMenu");
+  // 重新建立菜單前，保存已輸入的餐點數量
+  const previousQuantities = {
+    member: {},
+    parent: {}
+  };
 
+  ["member", "parent"].forEach(prefix => {
+    const box = prefix === "member" ? memberBox : parentBox;
+
+    if (!box) return;
+
+    box.querySelectorAll("input[type='number']").forEach(input => {
+      const itemId = input.dataset[`${prefix}Meal`];
+
+      if (itemId) {
+        previousQuantities[prefix][itemId] = input.value;
+      }
+    });
+  });
+  
   if (!event) {
     if (memberBox) {
       memberBox.innerHTML =
@@ -2963,6 +2982,26 @@ const menuHTML = (prefix) => {
     parentBox.innerHTML =
       '<h4>家長餐點</h4>' + menuHTML("parent");
   }
+  // 菜單重新建立後，還原先前輸入的餐點數量
+  ["member", "parent"].forEach(prefix => {
+    const box = prefix === "member"
+      ? memberBox
+      : parentBox;
+
+    if (!box) return;
+
+    box.querySelectorAll("input[type='number']").forEach(input => {
+      const itemId = input.dataset[`${prefix}Meal`];
+
+      if (
+        itemId &&
+        previousQuantities[prefix][itemId] !== undefined
+      ) {
+        input.value = previousQuantities[prefix][itemId];
+      }
+    });
+  });
+  
   // 家長與學生／老師切換餐點分類
   ["member", "parent"].forEach(prefix => {
     const select = $(`${prefix}CategorySelect`);
