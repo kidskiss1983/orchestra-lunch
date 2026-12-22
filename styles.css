@@ -396,3 +396,19 @@
     page-break-before: always !important;
   }
 }
+/* 慶功宴列印表格：欄寬依文字內容自動調整 */
+@media print {
+  #celebrationMemberReport table,
+  #celebrationParentReport table {
+    width: 100% !important;
+    table-layout: auto !important;
+  }
+
+  #celebrationMemberReport th,
+  #celebrationMemberReport td,
+  #celebrationParentReport th,
+  #celebrationParentReport td {
+    white-space: normal !important;
+    overflow-wrap: break-word;
+  }
+}
