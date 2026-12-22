@@ -706,7 +706,7 @@ const checkedCount = deleteCheckboxes.filter(
 checkbox => checkbox.checked
 ).length;
 
-selectedCount.textContent = 已選 ${checkedCount} 筆;
+selectedCount.textContent = `已選 ${checkedCount} 筆`;
 
 if (selectAllCheckbox) {
 selectAllCheckbox.checked =
