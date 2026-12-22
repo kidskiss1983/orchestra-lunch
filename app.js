@@ -2221,12 +2221,31 @@ if (!categories.length) {
 
         <div>
           <label>單價（元）</label>
-          <input
-            type="number"
-            min="0"
-            data-celebration-url-price="${i}"
-            value="${Number(item.price || 0)}"
-          >
+          <div class="celebration-quantity-control">
+  <button
+    type="button"
+    class="celebration-quantity-minus"
+    data-prefix="${prefix}"
+    data-item-id="${safe(item.id)}"
+    aria-label="減少數量"
+  >－</button>
+
+  <input
+    type="number"
+    min="0"
+    step="1"
+    value="0"
+    data-${prefix}-meal="${safe(item.id)}"
+  >
+
+  <button
+    type="button"
+    class="celebration-quantity-plus"
+    data-prefix="${prefix}"
+    data-item-id="${safe(item.id)}"
+    aria-label="增加數量"
+  >＋</button>
+</div>
         </div>
       </div>
     `).join("");
@@ -2834,7 +2853,7 @@ function renderCelebrationSelectedItems(prefix) {
     <strong>總計：${total} 元</strong>
   `;
 }
-// 慶功宴：監聽餐點數量變化
+// 慶功宴：監聽餐點數量及增減按鈕
 function bindCelebrationMealInputs() {
   ["member", "parent"].forEach(prefix => {
     const box = prefix === "member"
@@ -2843,8 +2862,54 @@ function bindCelebrationMealInputs() {
 
     if (!box) return;
 
+    // 直接輸入數量時更新金額
     box.querySelectorAll("input[type='number']").forEach(input => {
       input.addEventListener("input", () => {
+        renderCelebrationSelectedItems(prefix);
+      });
+
+      input.addEventListener("change", () => {
+        input.value = Math.max(
+          0,
+          Math.floor(Number(input.value) || 0)
+        );
+
+        renderCelebrationSelectedItems(prefix);
+      });
+    });
+
+    // 增加數量
+    box.querySelectorAll(".celebration-quantity-plus").forEach(button => {
+      button.addEventListener("click", () => {
+        const input = button
+          .closest(".celebration-quantity-control")
+          ?.querySelector("input[type='number']");
+
+        if (!input) return;
+
+        input.value = Math.max(
+          0,
+          Math.floor(Number(input.value) || 0)
+        ) + 1;
+
+        renderCelebrationSelectedItems(prefix);
+      });
+    });
+
+    // 減少數量
+    box.querySelectorAll(".celebration-quantity-minus").forEach(button => {
+      button.addEventListener("click", () => {
+        const input = button
+          .closest(".celebration-quantity-control")
+          ?.querySelector("input[type='number']");
+
+        if (!input) return;
+
+        input.value = Math.max(
+          0,
+          Math.floor(Number(input.value) || 0) - 1
+        );
+
         renderCelebrationSelectedItems(prefix);
       });
     });
