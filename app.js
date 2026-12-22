@@ -721,26 +721,6 @@ const deleteCheckboxes = [
 )
 ];
 
-const selectedCount =
-$("selectedCelebrationRegistrationCount");
-
-function updateSelectedRegistrationCount() {
-const checkedCount = deleteCheckboxes.filter(
-checkbox => checkbox.checked
-).length;
-
-selectedCount.textContent = `已選 ${checkedCount} 筆`;
-
-if (selectAllCheckbox) {
-selectAllCheckbox.checked =
-deleteCheckboxes.length > 0 &&
-checkedCount === deleteCheckboxes.length;
-
-selectAllCheckbox.indeterminate =
-checkedCount > 0 &&
-checkedCount < deleteCheckboxes.length;
-}
-}
 
 // 批次刪除：全選及已選筆數
 const selectAllCheckbox =
