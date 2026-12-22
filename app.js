@@ -4160,10 +4160,18 @@ $("printCelebrationParentButton").addEventListener("click", () => {
     return;
   }
 
-  document.body.classList.remove("print-celebration-member");
-  document.body.classList.add("print-celebration-parent");
+document.body.classList.remove("print-celebration-member");
+document.body.classList.add("print-celebration-parent");
 
-  window.print();
+// 列印前自動展開慶功宴報表
+const reportDetails =
+  document.querySelector(".celebration-report-details");
+
+if (reportDetails) {
+  reportDetails.open = true;
+}
+
+window.print();
 });
 
 // 慶功宴：列印結束後清除列印模式
