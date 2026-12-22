@@ -836,13 +836,15 @@ $("celebrationEventSelect").addEventListener("change", () => {
     item => item.id === eventId
   );
 
-  if (!event || !isOpen(event)) {
-    selectedCelebrationEventId = "";
-    renderCelebrationOrderMenu();
-    return;
-  }
-
+if (!event || !isOpen(event)) {
+  selectedCelebrationEventId = "";
   renderCelebrationOrderMenu();
+  renderCelebrationPublicMemberOrders();
+  return;
+}
+
+renderCelebrationOrderMenu();
+renderCelebrationPublicMemberOrders();
 });
 // 慶功宴：選擇學生或老師
 $("celebrationMemberSelect").addEventListener("change", () => {
