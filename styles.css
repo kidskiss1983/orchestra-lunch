@@ -698,3 +698,27 @@ body.print-celebration-member
     display: table-header-group !important;
   }
 }
+
+/* 慶功宴專用 PDF 頁面設定 */
+@page celebration {
+  size: A4 portrait;
+  margin: 10mm 12mm 12mm 12mm;
+}
+
+@media print {
+  body.print-celebration-member,
+  body.print-celebration-parent {
+    page: celebration;
+  }
+
+  /* 表格接續頁保留上方空間 */
+  body.print-celebration-member
+  #celebrationMemberReport > details:first-of-type table {
+    border-top: 10mm solid transparent;
+  }
+
+  body.print-celebration-member
+  #celebrationMemberReport > details:first-of-type thead {
+    display: table-header-group !important;
+  }
+}
