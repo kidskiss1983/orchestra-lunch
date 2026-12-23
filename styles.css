@@ -722,3 +722,15 @@ body.print-celebration-member
     display: table-header-group !important;
   }
 }
+
+@media print {
+  body.print-celebration-member
+  #celebrationMemberReport > details:first-of-type table {
+    border-top: 0 !important;
+  }
+
+  body.print-celebration-member
+  #celebrationMemberReport > details:first-of-type thead tr:first-child th {
+    border-top: 1px solid #aaa !important;
+  }
+}
