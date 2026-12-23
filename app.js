@@ -1269,8 +1269,8 @@ function renderMemberOptions() {
 
     // 學生永遠排在老師之前
     if (teacherA !== teacherB) {
-      return teacherA ? 1 : -1;
-    }
+  return teacherA ? -1 : 1;
+}
 
     // 同一類別依管理員儲存的順序排列
     const orderA = Number(a.sortOrder ?? 999999);
