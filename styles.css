@@ -582,3 +582,77 @@ body.print-celebration-parent #celebrationParentReport {
     page-break-inside: avoid !important;
   }
 }
+
+/* 慶功宴 PDF 最後修正 */
+@media print {
+
+  /* 隱藏全選工具列、文字及所有勾選方格 */
+  body.print-celebration-member
+  #celebrationMemberReport .celebration-delete-toolbar,
+  body.print-celebration-member
+  #celebrationMemberReport input[type="checkbox"],
+  body.print-celebration-parent
+  #celebrationParentReport input[type="checkbox"] {
+    display: none !important;
+  }
+
+  /* 學生／老師名單表格隱藏第一欄 */
+  body.print-celebration-member
+  #celebrationMemberReport table th:first-child,
+  body.print-celebration-member
+  #celebrationMemberReport table td:first-child {
+    display: none !important;
+  }
+
+  /* 強制展開統計明細，包含餐點表格 */
+  body.print-celebration-member
+  #celebrationMemberReport details,
+  body.print-celebration-parent
+  #celebrationParentReport details {
+    display: block !important;
+    overflow: visible !important;
+  }
+
+  body.print-celebration-member
+  #celebrationMemberReport details > :not(summary),
+  body.print-celebration-parent
+  #celebrationParentReport details > :not(summary) {
+    display: block !important;
+    visibility: visible !important;
+  }
+
+  /* 保留報名明細及餐點統計標題 */
+  body.print-celebration-member
+  #celebrationMemberReport details > summary,
+  body.print-celebration-parent
+  #celebrationParentReport details > summary {
+    display: list-item !important;
+    visibility: visible !important;
+    font-weight: bold !important;
+  }
+
+  /* 餐點欄位依文字長度自動配置 */
+  body.print-celebration-member
+  #celebrationMemberReport table,
+  body.print-celebration-parent
+  #celebrationParentReport table {
+    width: 100% !important;
+    table-layout: auto !important;
+  }
+
+  body.print-celebration-member
+  #celebrationMemberReport td,
+  body.print-celebration-parent
+  #celebrationParentReport td {
+    overflow-wrap: anywhere !important;
+  }
+
+  /* 餐點統計表第一欄依餐點名稱調整 */
+  body.print-celebration-member
+  #celebrationMemberReport details:nth-of-type(2) table td:first-child,
+  body.print-celebration-parent
+  #celebrationParentReport details:nth-of-type(2) table td:first-child {
+    width: auto !important;
+    white-space: normal !important;
+  }
+}
