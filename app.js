@@ -1267,8 +1267,8 @@ function renderMemberOptions() {
     const teacherB =
       b.role === "teacher" || isTeacher(b);
 
-    // 學生永遠排在老師之前
-    if (teacherA !== teacherB) {
+    // 老師永遠排在學生之前
+if (teacherA !== teacherB) {
   return teacherA ? -1 : 1;
 }
 
