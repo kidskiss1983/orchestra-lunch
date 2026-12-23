@@ -854,7 +854,114 @@ if (deleteSelectedButton && admin) {
     }
   });
 }
+// 家長報名：全選及已選筆數
+const selectAllParentCheckbox =
+  $("selectAllCelebrationParents");
 
+const parentDeleteCheckboxes = [
+  ...parentBox.querySelectorAll(
+    ".celebration-parent-delete-checkbox"
+  )
+];
+
+const selectedParentCount =
+  $("selectedCelebrationParentCount");
+
+const deleteSelectedParentsButton =
+  $("deleteSelectedCelebrationParentsButton");
+
+function updateSelectedParentCount() {
+  const checkedCount = parentDeleteCheckboxes.filter(
+    checkbox => checkbox.checked
+  ).length;
+
+  if (selectedParentCount) {
+    selectedParentCount.textContent = `已選 ${checkedCount} 筆`;
+  }
+
+  if (selectAllParentCheckbox) {
+    selectAllParentCheckbox.checked =
+      parentDeleteCheckboxes.length > 0 &&
+      checkedCount === parentDeleteCheckboxes.length;
+
+    selectAllParentCheckbox.indeterminate =
+      checkedCount > 0 &&
+      checkedCount < parentDeleteCheckboxes.length;
+  }
+}
+
+// 個別勾選
+parentDeleteCheckboxes.forEach(checkbox => {
+  checkbox.addEventListener("change", () => {
+    updateSelectedParentCount();
+  });
+});
+
+// 全選／取消全選
+if (selectAllParentCheckbox) {
+  selectAllParentCheckbox.addEventListener("change", () => {
+    parentDeleteCheckboxes.forEach(checkbox => {
+      checkbox.checked = selectAllParentCheckbox.checked;
+    });
+
+    updateSelectedParentCount();
+  });
+}
+
+// 批次刪除家長報名
+if (deleteSelectedParentsButton && admin) {
+  deleteSelectedParentsButton.addEventListener("click", async () => {
+    const selectedIds = parentDeleteCheckboxes
+      .filter(checkbox => checkbox.checked)
+      .map(checkbox => checkbox.dataset.registrationId);
+
+    if (!selectedIds.length) {
+      alert("請先勾選要刪除的家長訂單。");
+      return;
+    }
+
+    const targets = celebrationRegistrations.filter(item =>
+      selectedIds.includes(item.id) &&
+      item.eventId === eventId &&
+      item.type === "parent"
+    );
+
+    if (targets.length !== selectedIds.length) {
+      alert("部分家長訂單已不存在或不屬於目前場次，請重新整理報表。");
+      renderCelebrationReports();
+      return;
+    }
+
+    if (!confirm(
+      `確定要刪除目前選取的 ${targets.length} 筆家長報名資料嗎？\n\n刪除後無法復原。`
+    )) {
+      return;
+    }
+
+    deleteSelectedParentsButton.disabled = true;
+
+    try {
+      await Promise.all(
+        targets.map(registration =>
+          deleteDoc(
+            doc(db, "celebrationRegistrations", registration.id)
+          )
+        )
+      );
+
+      alert(`已成功刪除 ${targets.length} 筆家長報名資料。`);
+
+    } catch (error) {
+      console.error("批次刪除家長報名失敗：", error);
+      alert("批次刪除失敗：" + error.message);
+
+    } finally {
+      deleteSelectedParentsButton.disabled = false;
+    }
+  });
+}
+
+updateSelectedParentCount();
 updateSelectedRegistrationCount();
 }  
 // 慶功宴報表：切換場次
