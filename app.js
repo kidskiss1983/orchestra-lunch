@@ -651,68 +651,103 @@ function renderMemberList(list) {
 </details>
   `;
 
-  parentBox.innerHTML = `
+parentBox.innerHTML = `
 <details class="celebration-report-details">
   <summary>家長報名明細（已報名 ${registeredParentCount} 筆）</summary>
+
+  ${admin ? `
+    <div class="celebration-delete-toolbar">
+      <label>
+        <input
+          type="checkbox"
+          id="selectAllCelebrationParents"
+        >
+        全選已報名家長
+      </label>
+
+      <span id="selectedCelebrationParentCount">
+        已選 0 筆
+      </span>
+
+      <button
+        type="button"
+        class="button danger"
+        id="deleteSelectedCelebrationParentsButton"
+      >
+        刪除選取訂單
+      </button>
+    </div>
+  ` : ""}
 
   <p>已填寫家長報名：${registeredParentCount} 筆</p>
   <p>尚未填寫家長報名：${unregisteredParents.length} 筆（請確認是否有家長出席）</p>
 
   <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>關聯學生</th>
-            <th>成人數</th>
-            <th>兒童數</th>
-            <th>餐點</th>
-            <th>金額</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${students.map(member => {
-            const registration = parentRegistrationMap.get(member.id);
+    <table>
+      <thead>
+        <tr>
+          <th>選取</th>
+          <th>關聯學生</th>
+          <th>成人數</th>
+          <th>兒童數</th>
+          <th>餐點</th>
+          <th>金額</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${students.map(member => {
+          const registration = parentRegistrationMap.get(member.id);
 
-            return `
-              <tr>
-                <td>${safe(member.name)}</td>
-                <td>${registration ? Number(registration.adultCount || 0) : "—"}</td>
-                <td>${registration ? Number(registration.childCount || 0) : "—"}</td>
-                <td>${registration
-                  ? (registration.items || []).map(item =>
-                      `${safe(item.name)} × ${Number(item.qty || 0)}`
-                    ).join("、")
-                  : "尚未填寫"
-                }</td>
-                <td>$${Number(registration?.total || 0).toLocaleString("zh-TW")}</td>
-              </tr>
-            `;
-          }).join("")}
-        </tbody>
-            </table>
-    </div>
+          return `
+            <tr>
+              <td>
+                ${registration && admin
+                  ? `<input
+                      type="checkbox"
+                      class="celebration-parent-delete-checkbox"
+                      data-registration-id="${safe(registration.id)}"
+                      aria-label="選取${safe(member.name)}的家長報名"
+                    >`
+                  : ""
+                }
+              </td>
+              <td>${safe(member.name)}</td>
+              <td>${registration ? Number(registration.adultCount || 0) : "—"}</td>
+              <td>${registration ? Number(registration.childCount || 0) : "—"}</td>
+              <td>${registration
+                ? (registration.items || []).map(item =>
+                    `${safe(item.name)} × ${Number(item.qty || 0)}`
+                  ).join("、")
+                : "尚未填寫"
+              }</td>
+              <td>$${Number(registration?.total || 0).toLocaleString("zh-TW")}</td>
+            </tr>
+          `;
+        }).join("")}
+      </tbody>
+    </table>
+  </div>
 </details>
 
-  <details class="celebration-report-details">
+<details class="celebration-report-details">
   <summary>家長餐點統計</summary>
   <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>餐點</th>
-            <th>單位</th>
-            <th>數量</th>
-            <th>小計</th>
-          </tr>
-        </thead>
-        <tbody>${parentStats.rows}</tbody>
-      </table>
-        </div>
+    <table>
+      <thead>
+        <tr>
+          <th>餐點</th>
+          <th>單位</th>
+          <th>數量</th>
+          <th>小計</th>
+        </tr>
+      </thead>
+      <tbody>${parentStats.rows}</tbody>
+    </table>
+  </div>
 
-    <p><strong>家長訂餐總金額：$${parentStats.total.toLocaleString("zh-TW")}</strong></p>
+  <p><strong>家長訂餐總金額：$${parentStats.total.toLocaleString("zh-TW")}</strong></p>
 </details>
-  `;
-
+`;
 // 批次刪除：全選及已選筆數
 const selectAllCheckbox =
   $("selectAllCelebrationRegistrations");
