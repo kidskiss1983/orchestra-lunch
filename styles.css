@@ -726,11 +726,11 @@ body.print-celebration-member
 @media print {
   body.print-celebration-member
   #celebrationMemberReport > details:first-of-type table {
-    border-top: 0 !important;
+    border-top: 10mm solid transparent !important;
   }
 
   body.print-celebration-member
-  #celebrationMemberReport > details:first-of-type thead tr:first-child th {
+  #celebrationMemberReport > details:first-of-type thead th {
     border-top: 1px solid #aaa !important;
   }
 }
