@@ -656,3 +656,20 @@ body.print-celebration-member
     white-space: normal !important;
   }
 }
+
+@media print {
+  body.print-celebration-member
+  #celebrationMemberReport > details:nth-of-type(2) table {
+    width: 100% !important;
+    table-layout: auto !important;
+  }
+
+  body.print-celebration-member
+  #celebrationMemberReport > details:nth-of-type(2) th:first-child,
+  body.print-celebration-member
+  #celebrationMemberReport > details:nth-of-type(2) td:first-child {
+    display: table-cell !important;
+    width: 1% !important;
+    white-space: nowrap !important;
+  }
+}
