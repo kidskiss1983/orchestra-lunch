@@ -4204,7 +4204,10 @@ $("printCelebrationMemberButton").addEventListener("click", () => {
   document.body.classList.remove("print-celebration-parent");
 document.body.classList.add("print-celebration-member");
 
-// 列印前展開所有慶功宴報表收摺區塊
+// 先記錄原本展開／收合狀態
+saveCelebrationDetailsState();
+
+// 再展開報表供列印
 document
   .querySelectorAll(".celebration-report-details")
   .forEach(details => {
@@ -4225,7 +4228,10 @@ $("printCelebrationParentButton").addEventListener("click", () => {
 document.body.classList.remove("print-celebration-member");
 document.body.classList.add("print-celebration-parent");
 
-// 列印前展開所有慶功宴報表收摺區塊
+// 先記錄原本展開／收合狀態
+saveCelebrationDetailsState();
+
+// 再展開報表供列印
 document
   .querySelectorAll(".celebration-report-details")
   .forEach(details => {
