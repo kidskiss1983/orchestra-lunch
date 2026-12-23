@@ -596,13 +596,13 @@ body.print-celebration-parent #celebrationParentReport {
     display: none !important;
   }
 
-  /* 學生／老師名單表格隱藏第一欄 */
-  body.print-celebration-member
-  #celebrationMemberReport table th:first-child,
-  body.print-celebration-member
-  #celebrationMemberReport table td:first-child {
-    display: none !important;
-  }
+/* 只隱藏第一個明細表格的選取欄 */
+body.print-celebration-member
+#celebrationMemberReport > details:first-of-type table th:first-child,
+body.print-celebration-member
+#celebrationMemberReport > details:first-of-type table td:first-child {
+  display: none !important;
+}
 
   /* 強制展開統計明細，包含餐點表格 */
   body.print-celebration-member
