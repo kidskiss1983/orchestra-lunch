@@ -700,51 +700,38 @@ body.print-celebration-member
 }
 
 /* 慶功宴專用 PDF 頁面設定 */
-@page celebration {
-  size: A4 portrait;
-  margin: 10mm 12mm 12mm 12mm;
-}
 
 @media print {
-  body.print-celebration-member,
-  body.print-celebration-parent {
-    page: celebration;
-  }
-
-  /* 表格接續頁保留上方空間 */
   body.print-celebration-member
   #celebrationMemberReport > details:first-of-type table {
-    border-top: 10mm solid transparent;
+    border-top: 10mm solid transparent !important;
+  }
+
+  body.print-celebration-member
+  #celebrationMemberReport > details:first-of-type thead th {
+    border-top: 1px solid #aaa !important;
+  }
+}
+@media print {
+  body.print-celebration-member
+  #celebrationMemberReport > details:first-of-type {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  body.print-celebration-member
+  #celebrationMemberReport > details:first-of-type .table-wrap {
+    overflow: visible !important;
+  }
+
+  body.print-celebration-member
+  #celebrationMemberReport > details:first-of-type tbody tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 
   body.print-celebration-member
   #celebrationMemberReport > details:first-of-type thead {
     display: table-header-group !important;
-  }
-}
-
-@media print {
-  body.print-celebration-member
-  #celebrationMemberReport > details:first-of-type table {
-    border-top: 10mm solid transparent !important;
-  }
-
-  body.print-celebration-member
-  #celebrationMemberReport > details:first-of-type thead th {
-    border-top: 1px solid #aaa !important;
-  }
-}
-
-@media print {
-  body.print-celebration-member
-  #celebrationMemberReport > details:first-of-type table {
-    border-collapse: separate !important;
-    border-spacing: 0 !important;
-    border-top: 10mm solid transparent !important;
-  }
-
-  body.print-celebration-member
-  #celebrationMemberReport > details:first-of-type thead th {
-    border-top: 1px solid #aaa !important;
   }
 }
