@@ -735,3 +735,10 @@ body.print-celebration-member
     display: table-header-group !important;
   }
 }
+
+@media print {
+  body.print-celebration-member
+  #celebrationMemberReport > details:first-of-type thead th {
+    border-top: 1px solid #bbb !important;
+  }
+}
