@@ -4234,22 +4234,20 @@ document
 
 window.print();
 });
-
 // 慶功宴：記錄列印前所有區塊的展開／收合狀態
 let celebrationDetailsOpenState = [];
 
-window.addEventListener("beforeprint", () => {
+function saveCelebrationDetailsState() {
   celebrationDetailsOpenState = [
     ...document.querySelectorAll("details")
   ].map(details => ({
     element: details,
     open: details.open
   }));
-});
+}
 
 // 慶功宴：列印結束後恢復原狀
 window.addEventListener("afterprint", () => {
-
   celebrationDetailsOpenState.forEach(item => {
     item.element.open = item.open;
   });
