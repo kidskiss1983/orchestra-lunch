@@ -529,3 +529,10 @@ body.print-celebration-parent #celebrationParentReport {
     display: none !important;
   }
 }
+/* 修正慶功宴列印內容被全域隱藏 */
+@media print {
+  body.print-celebration-member *,
+  body.print-celebration-parent * {
+    visibility: visible !important;
+  }
+}
