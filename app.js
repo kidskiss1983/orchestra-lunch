@@ -1314,9 +1314,9 @@ function renderCelebrationMemberOptions() {
       b.role === "teacher" ||
       String(b.name || "").includes("老師");
 
-    if (teacherA !== teacherB) {
-      return teacherA ? 1 : -1;
-    }
+if (teacherA !== teacherB) {
+  return teacherA ? -1 : 1;
+}
 
     const orderA = Number(a.sortOrder ?? 999999);
     const orderB = Number(b.sortOrder ?? 999999);
